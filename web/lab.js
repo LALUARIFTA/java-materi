@@ -1,9 +1,10 @@
-import { EditorState } from '@codemirror/state';
-import { EditorView, keymap, lineNumbers, drawSelection } from '@codemirror/view';
+import { EditorState, StateEffect, StateField } from '@codemirror/state';
+import { EditorView, Decoration, keymap, lineNumbers, drawSelection } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { java } from '@codemirror/lang-java';
 import { HighlightStyle, syntaxHighlighting, indentUnit } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
+import { hints } from './hints.js';
 
 const colors = HighlightStyle.define([
     { tag: tags.keyword, color: '#d5a4ff' },
@@ -19,11 +20,30 @@ const run = lab.querySelector('#run');
 const input = lab.querySelector('#input');
 const output = lab.querySelector('#output');
 const status = lab.querySelector('#status');
-const dialog = document.querySelector('dialog');
+const dialog = document.querySelector('#lab-dialog');
+const tutor = document.querySelector('#tutor');
+const guess = lab.querySelector('#guess');
+const verdict = lab.querySelector('#verdict');
+const tabs = [...lab.querySelectorAll('[role="tab"]')];
+const predict = lab.querySelector('#predict form');
 const expand = lab.querySelector('#expand');
 const editor = new EditorView({ parent: lab.querySelector('#editor') });
+const markHint = StateEffect.define();
+const hintLine = StateField.define({
+    create: () => Decoration.none,
+    update(value, transaction) {
+        if (transaction.docChanged) return Decoration.none;
+        for (const effect of transaction.effects) {
+            if (effect.is(markHint)) {
+                return Decoration.set([Decoration.line({ class: 'cm-hint-line' }).range(effect.value)]);
+            }
+        }
+        return value;
+    },
+    provide: field => EditorView.decorations.from(field)
+});
 const extensions = [
-    java(), lineNumbers(), history(), drawSelection(), indentUnit.of('    '),
+    java(), hintLine, lineNumbers(), history(), drawSelection(), indentUnit.of('    '),
     EditorView.lineWrapping, EditorView.darkTheme.of(true),
     EditorView.contentAttributes.of({ 'aria-label': 'Kode Java', spellcheck: 'false' }),
     syntaxHighlighting(colors), keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab])
@@ -36,6 +56,53 @@ let current;
 let draftKey;
 const drafts = new Map();
 
+function panel(id) {
+    for (const tab of tabs) {
+        const name = tab.getAttribute('aria-controls');
+        const active = name === id;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        lab.querySelector(`#${name}`).hidden = !active;
+    }
+}
+tabs.forEach((tab, index) => {
+    tab.onclick = () => panel(tab.getAttribute('aria-controls'));
+    tab.onkeydown = event => {
+        const positions = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: tabs.length - 1 };
+        if (!Object.hasOwn(positions, event.key)) return;
+        event.preventDefault();
+        const next = tabs[(positions[event.key] + tabs.length) % tabs.length];
+        next.focus();
+        next.click();
+    };
+});
+function updateInputMarker() {
+    lab.querySelector('#tab-input').classList.toggle('has-input', input.value !== '');
+}
+input.addEventListener('input', updateInputMarker);
+
+export function showHint() {
+    const [anchor, text] = hints[current.id];
+    const doc = editor.state.doc;
+    const offset = doc.toString().indexOf(anchor);
+    const line = offset < 0 ? null : doc.lineAt(offset);
+    tutor.querySelector('.sheet-topic').textContent = current.title;
+    tutor.querySelector('#hint-text').textContent = text;
+    tutor.querySelector('#hint-line').textContent = line
+        ? `${line.number}  ${line.text.trim()}`
+        : `Cari pada contoh awal: ${anchor}`;
+    const locate = tutor.querySelector('#locate');
+    locate.querySelector('span').textContent = line ? 'Sorot baris kode' : 'Kembali ke editor';
+    locate.onclick = () => {
+        tutor.close();
+        editor.dom.scrollIntoView({ block: 'center' });
+        if (line) {
+            editor.dispatch({ effects: [markHint.of(line.from), EditorView.scrollIntoView(line.from, { y: 'center' })] });
+        }
+    };
+    tutor.showModal();
+}
+
 function message(text, state, error = false) {
     output.textContent = text;
     output.classList.toggle('error', error);
@@ -47,6 +114,7 @@ function message(text, state, error = false) {
 function finish() {
     clearTimeout(task.timer);
     task = null;
+    predict.querySelector('button').disabled = false;
     run.classList.remove('running');
     run.querySelector('span').textContent = 'Jalankan';
     run.title = 'Jalankan (Ctrl atau ⌘ + Enter)';
@@ -68,13 +136,31 @@ function phase({ stage }) {
     message(`${phases[stage]}…`, 'Memproses');
 }
 
-async function execute() {
+function comparePrediction(prediction, stdout) {
+    const first = stdout.split(/\r\n?|\n/, 1)[0].trim();
+    const correct = first === prediction;
+    verdict.hidden = false;
+    verdict.classList.toggle('retry', !correct);
+    if (!first) {
+        verdict.textContent = stdout ? 'Baris pertama kosong. Coba cetak teks di awal program.' : 'Program tidak mencetak keluaran untuk dibandingkan.';
+    } else {
+        verdict.textContent = correct ? 'Tepat! Tebakanmu cocok dengan baris pertama.' :
+            `Belum tepat. Kamu menebak “${prediction}”. Bandingkan dengan baris pertama di bawah.`;
+    }
+}
+
+async function execute(prediction = '') {
     if (task) return stop();
+    const moveFocus = predict.contains(document.activeElement);
+    panel('results');
+    if (moveFocus) lab.querySelector('#tab-output').focus({ preventScroll: true });
+    verdict.hidden = true;
     const code = editor.state.doc.toString();
     const stdin = input.value;
     if (!code.trim()) return message('Tulis kode di Main.java lebih dahulu.', 'Kode kosong', true);
     const job = {};
     task = job;
+    predict.querySelector('button').disabled = true;
     run.classList.add('running');
     run.title = 'Hentikan eksekusi';
     run.querySelector('span').textContent = 'Hentikan';
@@ -95,6 +181,7 @@ async function execute() {
         if (task !== job) return;
         const text = [result.stdout, result.stderr].filter(Boolean).join('\n');
         const failed = !result.ok || result.exitCode !== 0;
+        if (prediction && !failed) comparePrediction(prediction, result.stdout);
         message(text || (failed ? 'Periksa kelas Main dan metode main.' : 'Program selesai tanpa keluaran.'),
             failed ? 'Gagal' : 'Selesai', failed);
         output.scrollTop = 0;
@@ -117,7 +204,11 @@ async function execute() {
 function load({ code, input: stdin = '' }) {
     editor.setState(EditorState.create({ doc: code, extensions }));
     input.value = stdin;
-    lab.querySelector('.stdin').open = current.input !== undefined || Boolean(stdin);
+    updateInputMarker();
+    guess.value = '';
+    guess.setCustomValidity('');
+    verdict.hidden = true;
+    panel(current.input !== undefined || stdin ? 'stdin' : 'results');
     message('Jalankan kode untuk melihat hasilnya.', 'Siap');
 }
 
@@ -154,11 +245,29 @@ function notify(text) {
     noticeTimer = setTimeout(() => { notice.hidden = true; }, 2500);
 }
 
-run.addEventListener('click', execute);
+guess.oninput = () => guess.setCustomValidity('');
+predict.onsubmit = event => {
+    event.preventDefault();
+    const value = guess.value.trim();
+    if (!value) {
+        guess.setCustomValidity('Masukkan tebakan selain spasi.');
+        guess.reportValidity();
+        return;
+    }
+    execute(value);
+};
+function runCurrent() {
+    if (!task && !lab.querySelector('#predict').hidden && guess.value) {
+        predict.requestSubmit();
+    } else {
+        execute();
+    }
+}
+run.addEventListener('click', runCurrent);
 lab.addEventListener('keydown', event => {
     if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
         event.preventDefault();
-        if (!task) execute();
+        if (!task) runCurrent();
     }
 });
 lab.querySelector('#reset').addEventListener('click', () => {

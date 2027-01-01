@@ -99,7 +99,7 @@ if (pembagi != 0) {
         solution: 'Dengan long, jumlahnya 2147483648. Tanpa konversi hasilnya -2147483648 karena melampaui batas int. Pada 7 lima, pemeriksaan kedua menolak token lima.',
         intro: 'Baca dua bilangan dari masukan program, lalu tampilkan jumlahnya.',
         heading: 'Membaca per token',
-        lead: 'Isi Masukan (stdin) sebelum menekan Jalankan. Scanner memecah teks menjadi token yang secara bawaan dipisahkan oleh spasi, tab, atau pergantian baris.',
+        lead: 'Isi tab Input sebelum menekan Jalankan. Scanner memecah teks menjadi token yang secara bawaan dipisahkan oleh spasi, tab, atau pergantian baris.',
         terms: [
             ['new Scanner(System.in)', 'Hubungkan pembaca ke aliran masukan standar program.'],
             ['hasNextInt()', 'Periksa token berikutnya tanpa mengambilnya. nextInt() membaca sekaligus mengubah token itu menjadi int.'],

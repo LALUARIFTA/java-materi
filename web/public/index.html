@@ -14,17 +14,17 @@
     <a class="skip" href="#utama">Ke materi utama</a>
     <header class="topbar">
         <button class="icon-button open-menu" aria-label="Daftar materi" aria-expanded="false" aria-controls="sidebar"><i data-lucide="menu"></i></button>
-        <a class="brand" href="#halo-java"><img src="cangkir.svg" width="42" height="42" alt="">KelasJava</a>
+        <a class="brand" href="#halo-java"><img src="cangkir.svg" width="41" height="41" alt=""><span>Kelas<b>Java</b></span></a>
         <nav aria-label="Navigasi utama">
             <a id="study" href="#halo-java"><i data-lucide="book-open"></i>Materi</a>
             <a id="playground" href="#playground"><i data-lucide="square-terminal"></i>Playground</a>
             <a id="quiz" href="#kuis"><i data-lucide="list-checks"></i>Kuis</a>
         </nav>
         <div class="utilities">
+            <button id="open-library" aria-label="Belajarku" title="Belajarku" aria-haspopup="dialog"><i data-lucide="book-marked"></i><span>Belajarku</span><b hidden></b></button>
             <button class="icon-button" id="theme" aria-label="Aktifkan tema gelap" title="Aktifkan tema gelap"><i data-lucide="moon"></i><i data-lucide="sun"></i></button>
             <a class="github" target="_blank" rel="noopener" href="https://github.com/LALUARIFTA/java-materi" aria-label="Repositori GitHub">
                 <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.1.79-.25.79-.56l-.02-2.17c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.73.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.39.96.1-.75.41-1.26.74-1.55-2.58-.3-5.29-1.29-5.29-5.74 0-1.27.45-2.3 1.19-3.12-.12-.29-.52-1.47.11-3.08 0 0 .97-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.5 3.19-1.19 3.19-1.19.63 1.61.23 2.79.11 3.08.74.82 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.15l-.01 3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
-                <span>GitHub</span><i data-lucide="arrow-up-right"></i>
             </a>
         </div>
     </header>
@@ -32,13 +32,13 @@
         <div class="shade" hidden></div>
         <aside id="sidebar" aria-label="Daftar materi">
             <div class="progress-box">
-                <div><strong>Progres belajar</strong><b id="percent"></b></div>
+                <div class="progress-title"><i data-lucide="trophy"></i><strong>Progres belajar</strong><b id="percent"></b></div>
                 <progress aria-label="Materi selesai" value="0"></progress>
                 <p id="completed"></p>
             </div>
             <div class="finder">
+                <label><i data-lucide="search"></i><input id="search" type="search" placeholder="Cari semua materi" aria-label="Cari semua materi" aria-keyshortcuts="/"><kbd>/</kbd></label>
                 <div id="tracks" role="group" aria-label="Jenjang belajar"></div>
-                <label><i data-lucide="search"></i><input id="search" type="search" placeholder="Cari semua materi" aria-label="Cari semua materi"></label>
                 <p id="matches" role="status"></p>
             </div>
             <nav id="syllabus" aria-label="Pilih materi"></nav>
@@ -48,10 +48,13 @@
             <section class="hero" aria-labelledby="title">
                 <div class="intro">
                     <div class="meta"><span id="number"></span><span id="time"><i data-lucide="clock"></i><span></span></span></div>
-                    <h1 id="title"></h1>
+                    <div class="title-line"><h1 id="title"></h1><button id="bookmark" aria-label="Simpan materi" aria-pressed="false" title="Simpan materi"><i data-lucide="bookmark"></i></button></div>
                     <p id="subtitle"></p>
                 </div>
-                <img src="komputer.svg" width="400" height="218" alt="">
+                <div class="mascot">
+                    <img src="komputer.svg" width="502" height="250" alt="">
+                    <button class="hint-button" aria-haspopup="dialog" title="Minta petunjuk dari Kopi"><i data-lucide="lightbulb"></i>Petunjuk</button>
+                </div>
             </section>
             <div class="workspace">
                 <article id="explanation"></article>
@@ -65,13 +68,29 @@
                             <button id="run" title="Jalankan (Ctrl atau ⌘ + Enter)"><i data-lucide="play"></i><span>Jalankan</span></button>
                         </div>
                         <div id="editor"></div>
-                        <details class="stdin">
-                            <summary><i data-lucide="keyboard"></i>Masukan (stdin)<i data-lucide="chevron-down"></i></summary>
-                            <textarea id="input" aria-label="Masukan program" placeholder="Ketik masukan sebelum menjalankan program" rows="2" spellcheck="false"></textarea>
-                        </details>
                         <div class="terminal">
-                            <div class="terminal-bar"><i data-lucide="terminal"></i>Output<span id="status"></span></div>
-                            <pre id="output" role="status" aria-live="polite"></pre>
+                            <div class="terminal-bar">
+                                <div role="tablist" aria-label="Konsol Java">
+                                    <button role="tab" id="tab-output" aria-controls="results" aria-selected="true"><i data-lucide="terminal"></i>Output</button>
+                                    <button role="tab" id="tab-input" aria-controls="stdin" aria-selected="false" tabindex="-1"><i data-lucide="keyboard"></i>Input</button>
+                                    <button role="tab" id="tab-predict" aria-controls="predict" aria-selected="false" tabindex="-1"><i data-lucide="sparkles"></i>Tebak output</button>
+                                </div>
+                                <span id="status" role="status"></span>
+                            </div>
+                            <div id="results" role="tabpanel" aria-labelledby="tab-output">
+                                <p id="verdict" hidden></p>
+                                <pre id="output" role="status" aria-live="polite"></pre>
+                            </div>
+                            <div id="stdin" role="tabpanel" aria-labelledby="tab-input" hidden>
+                                <label for="input">Masukan (stdin) sebelum program dijalankan</label>
+                                <textarea id="input" placeholder="Ketik masukan di sini" rows="3" spellcheck="false"></textarea>
+                            </div>
+                            <div id="predict" role="tabpanel" aria-labelledby="tab-predict" hidden>
+                                <form>
+                                    <label for="guess">Apa baris pertama yang akan dicetak kode ini?</label>
+                                    <div><input id="guess" placeholder="Ketik perkiraan hasil" autocapitalize="off" spellcheck="false" autocomplete="off" required><button type="submit">Uji tebakan</button></div>
+                                </form>
+                            </div>
                         </div>
                     </div>
                     <div class="lab-footer">
@@ -92,6 +111,24 @@
             <nav class="pager" aria-label="Urutan belajar"></nav>
         </main>
     </div>
-    <dialog aria-label="Editor layar penuh"></dialog>
+    <dialog id="lab-dialog" aria-label="Editor layar penuh"></dialog>
+    <dialog class="sheet" id="tutor" aria-labelledby="hint-heading">
+        <button class="icon-button close" aria-label="Tutup petunjuk"><i data-lucide="x"></i></button>
+        <div class="hint-head"><img src="komputer.svg" width="108" height="54" alt=""><h2 id="hint-heading">Petunjuk dari Kopi</h2></div>
+        <p class="sheet-topic"></p>
+        <p id="hint-text"></p>
+        <pre id="hint-line"></pre>
+        <button class="primary" id="locate"><i data-lucide="scan-line"></i><span>Sorot baris kode</span></button>
+    </dialog>
+    <dialog class="sheet" id="library" aria-labelledby="library-title">
+        <button class="icon-button close" aria-label="Tutup Belajarku"><i data-lucide="x"></i></button>
+        <h2 id="library-title">Belajarku</h2>
+        <div id="resume"></div>
+        <h3>Progres per jenjang</h3>
+        <div id="level-stats"></div>
+        <h3>Materi tersimpan</h3>
+        <div id="bookmarks"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
 </body>
 </html>

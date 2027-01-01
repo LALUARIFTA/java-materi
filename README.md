@@ -12,10 +12,11 @@
 | [Menengah](https://laluarifta.github.io/java-materi/#oop) · 22 materi | OOP, pewarisan, interface, record, generics, koleksi, pembanding, berkas, tanggal, BigDecimal, lambda, Stream, dan Optional | [Kasir mini](https://laluarifta.github.io/java-materi/#kasir) |
 | [Mahir](https://laluarifta.github.io/java-materi/#kompleksitas) · 18 materi | Efisiensi algoritma, rekursi, graf, pemrograman dinamis, pola desain, pengujian, memori JVM, konkurensi, HTTP, JDBC, dan transaksi | [API gudang](https://laluarifta.github.io/java-materi/#gudang) |
 
-1. Pilih jenjang melalui panel materi. Di ponsel, buka menu kiri atas. Pencarian mencakup semua jenjang.
-2. Prediksi keluaran sebelum menekan **Jalankan** atau **Ctrl+Enter** / **⌘+Enter**. Isi **Masukan (stdin)** sebelum menjalankan program yang membaca input.
-3. Bandingkan keluaran dengan **Hasil kode awal**, kerjakan **Coba sendiri**, lalu buka pembahasan. **Unduh Main.java** menyimpan kode yang sedang disunting.
-4. Jawab **Cek pemahaman** dengan benar untuk menandai materi selesai. Progres tersimpan di browser yang sama jika penyimpanan lokal diizinkan. Di tab **Kuis**, pilih satu jenjang atau seluruh materi.
+1. Pilih jenjang melalui panel materi. Di ponsel, buka menu kiri atas. Tekan `/` di luar editor untuk mencari materi lintas jenjang.
+2. Isi tab **Input** bila program membaca masukan. Di **Tebak output**, tulis perkiraan baris pertama dan tekan **Uji tebakan**. Hasilnya mengikuti kode dan input yang kamu ubah. Untuk langsung menjalankan kode, gunakan **Jalankan** atau **Ctrl+Enter** / **⌘+Enter**.
+3. Kerjakan **Coba sendiri**. Buka **Petunjuk** dari Kopi untuk menyorot baris terkait di editor, lalu bandingkan dengan pembahasan. **Unduh Main.java** menyimpan kode yang sedang disunting.
+4. Jawab **Cek pemahaman** dengan benar untuk menandai materi selesai. Di tab **Kuis**, pilih satu jenjang atau seluruh materi.
+5. Tandai materi melalui ikon di sebelah judul. Buka **Belajarku** untuk melihat daftar tersimpan, progres per jenjang, dan melanjutkan materi terakhir. Data ini tersimpan di browser yang sama bila penyimpanan lokal diizinkan.
 
 [CodeMirror](https://codemirror.net/) dan [Java WASM](https://github.com/live-codes/java) memungkinkan penyuntingan serta kompilasi dengan `javac` dan TeaVM di perangkatmu. Gunakan browser terbaru dengan dukungan WebAssembly GC. Saat pertama dijalankan, alat kompilasi diunduh sekitar 8 MB. Perubahan di editor hilang saat halaman dimuat ulang; berkas virtual hanya berlaku selama satu eksekusi.
 

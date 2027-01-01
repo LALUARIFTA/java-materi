@@ -1,14 +1,16 @@
 import './style.css';
-import { createIcons, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown,
-    Clock, Coffee, Copy, Download, Keyboard, Lightbulb, ListChecks, Maximize2, Menu, Moon,
-    Play, RotateCcw, Search, SquareTerminal, Sun, Terminal, Trophy } from 'lucide';
+import { createIcons, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Bookmark, BookMarked,
+    Check, ChevronDown, Clock, Coffee, Copy, Download, Keyboard, Lightbulb, ListChecks, Maximize2,
+    Menu, Moon, Play, RotateCcw, ScanLine, Search, Sparkles, SquareTerminal, Sun, Target,
+    Terminal, Trophy, X } from 'lucide';
 import { lessons, levels } from './lessons.js';
-import { openLab, stop } from './lab.js';
+import { openLab, showHint, stop } from './lab.js';
 
 const $ = selector => document.querySelector(selector);
-const icons = { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, Clock, Coffee,
-    Copy, Download, Keyboard, Lightbulb, ListChecks, Maximize2, Menu, Moon, Play, RotateCcw,
-    Search, SquareTerminal, Sun, Terminal, Trophy };
+const icons = { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Bookmark, BookMarked, Check,
+    ChevronDown, Clock, Coffee, Copy, Download, Keyboard, Lightbulb, ListChecks, Maximize2,
+    Menu, Moon, Play, RotateCcw, ScanLine, Search, Sparkles, SquareTerminal, Sun, Target,
+    Terminal, Trophy, X };
 const drawIcons = (root = document) => createIcons({ icons, root, attrs: { 'aria-hidden': 'true' } });
 const number = i => String(i + 1).padStart(2, '0');
 const html = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -35,8 +37,88 @@ function save(key, value) {
     try { localStorage.setItem(`kelasjava:${key}`, value); } catch { return false; }
     return true;
 }
-const saved = new Set((read('selesai') || '').split(','));
-const done = new Set(lessons.filter(item => saved.has(item.id)).map(item => item.id));
+function lessonIds(value) {
+    const ids = new Set((value || '').split(','));
+    return new Set(lessons.filter(item => ids.has(item.id)).map(item => item.id));
+}
+const library = $('#library');
+const bookmark = $('#bookmark');
+let done = lessonIds(read('selesai'));
+let favorites = lessonIds(read('simpan'));
+const lastId = read('terakhir');
+let recent = lessons.find(item => item.id === lastId);
+let toastTimer;
+
+function toast(text) {
+    const note = $('#toast');
+    clearTimeout(toastTimer);
+    note.textContent = text;
+    note.hidden = false;
+    toastTimer = setTimeout(() => { note.hidden = true; }, 2600);
+}
+
+function updateBookmark() {
+    const marked = favorites.has(lessons[currentIndex].id);
+    bookmark.setAttribute('aria-pressed', String(marked));
+    bookmark.title = marked ? 'Hapus dari tersimpan' : 'Simpan materi';
+    bookmark.setAttribute('aria-label', bookmark.title);
+    const badge = $('#open-library b');
+    badge.hidden = !favorites.size;
+    badge.textContent = favorites.size;
+}
+
+bookmark.onclick = () => {
+    const { id } = lessons[currentIndex];
+    const removed = favorites.delete(id);
+    if (!removed) favorites.add(id);
+    const persisted = save('simpan', [...favorites].join(','));
+    updateBookmark();
+    const message = removed ? 'Materi dihapus dari Belajarku' : 'Materi disimpan di Belajarku';
+    toast(persisted ? message : `${message} untuk tab ini saja`);
+};
+
+function renderLibrary() {
+    const next = recent ?? lessons.find(item => !done.has(item.id)) ?? lessons[0];
+    $('#resume').innerHTML = `<a href="#${next.id}"><span><small>${recent ? 'Lanjutkan materi terakhir' : 'Mulai belajar'}</small>${html(next.title)}</span><i data-lucide="arrow-right"></i></a>`;
+    $('#level-stats').innerHTML = levels.map(({ title, lessons }) => {
+        const total = lessons.filter(item => done.has(item.id)).length;
+        return `<div><span>${title}</span><progress aria-label="${title}" value="${total}" max="${lessons.length}"></progress><span>${total} / ${lessons.length}</span></div>`;
+    }).join('');
+    $('#bookmarks').innerHTML = lessons.filter(item => favorites.has(item.id))
+        .map(item => `<a href="#${item.id}"><i data-lucide="bookmark"></i>${html(item.title)}</a>`).join('') ||
+        '<p>Tekan ikon penanda di samping judul untuk menyimpan materi di sini.</p>';
+    drawIcons(library);
+}
+$('#open-library').onclick = () => {
+    menu(false);
+    renderLibrary();
+    library.showModal();
+};
+window.addEventListener('storage', ({ key, newValue }) => {
+    if (key === 'kelasjava:terakhir') {
+        recent = lessons.find(item => item.id === newValue);
+    } else if (key === 'kelasjava:simpan') {
+        favorites = lessonIds(newValue);
+        updateBookmark();
+    } else if (key === 'kelasjava:selesai') {
+        done = lessonIds(newValue);
+        progress();
+    } else {
+        return;
+    }
+    if (library.open) renderLibrary();
+});
+library.onclick = event => {
+    const link = event.target.closest('a');
+    if (!link) return;
+    library.close();
+    if (link.hash === location.hash) window.scrollTo(0, 0);
+};
+document.querySelectorAll('.sheet .close').forEach(button => {
+    button.onclick = () => button.closest('dialog').close();
+});
+$('.mascot .hint-button').onclick = showHint;
+$('.progress-title').onanimationend = event => event.currentTarget.classList.remove('celebrate');
 function theme(dark) {
     document.documentElement.classList.toggle('dark', dark);
     const button = $('#theme');
@@ -113,8 +195,8 @@ function filterLessons() {
 search.addEventListener('input', filterLessons);
 function progress() {
     $('#percent').textContent = `${Math.round(done.size * 100 / count)}%`;
-    $('progress').max = count;
-    $('progress').value = done.size;
+    $('.progress-box progress').max = count;
+    $('.progress-box progress').value = done.size;
     $('#completed').textContent = `${done.size} dari ${count} materi selesai`;
     links.forEach((link, index) => link.classList.toggle('done', done.has(lessons[index].id)));
 }
@@ -137,6 +219,12 @@ syllabus.onclick = event => {
 };
 window.matchMedia('(max-width: 960px)').addEventListener('change', () => menu(false));
 document.addEventListener('keydown', event => {
+    if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey &&
+        !event.target.closest('input, textarea, select, [contenteditable], dialog')) {
+        event.preventDefault();
+        if (window.matchMedia('(max-width: 960px)').matches) menu(true);
+        search.focus();
+    }
     if (event.key === 'Escape' && document.body.classList.contains('menu-open')) {
         menu(false);
         menuButton.focus();
@@ -169,6 +257,10 @@ function showQuestion(index, exam) {
             answers[lesson.correct].classList.add('right');
             feedback.textContent = `${correct ? 'Tepat!' : 'Belum tepat.'} ${lesson.why}`;
             if (correct) {
+                if (!done.has(lesson.id)) {
+                    $('.progress-title').classList.add('celebrate');
+                    if (!exam) toast(`Materi selesai · ${done.size + 1} dari ${count}`);
+                }
                 done.add(lesson.id);
                 if (!save('selesai', [...done].join(','))) feedback.textContent += ' Progres hanya tersimpan di tab ini.';
                 progress();
@@ -235,10 +327,15 @@ function showLesson() {
     $('#time span').textContent = `${lesson.minutes} menit`;
     $('#title').textContent = lesson.title;
     $('#subtitle').textContent = lesson.intro;
-    article.innerHTML = `<h2>${html(lesson.heading)}</h2><p>${html(lesson.lead)}</p>
+    if (location.hash && recent !== lesson) {
+        recent = lesson;
+        save('terakhir', lesson.id);
+    }
+    article.innerHTML = `<h2><i data-lucide="book-open"></i>${html(lesson.heading)}</h2><p>${html(lesson.lead)}</p>
         <dl>${lesson.terms.map(([name, detail]) => `<div><dt><code>${html(name)}</code></dt><dd>${html(detail)}</dd></div>`).join('')}</dl>
-        <div class="challenge"><h3><i data-lucide="lightbulb"></i>Coba sendiri</h3><p>${html(lesson.challenge)}</p>
+        <div class="challenge"><h3><i data-lucide="target"></i>Coba sendiri<button class="hint-button" aria-haspopup="dialog">Petunjuk</button></h3><p>${html(lesson.challenge)}</p>
         <details><summary>Lihat pembahasan<i data-lucide="chevron-down"></i></summary><p>${html(lesson.solution)}</p></details></div>`;
+    article.querySelector('.hint-button').onclick = showHint;
     showPractice(lesson.jdk);
     openLab(lesson, false);
     showQuestion(currentIndex, false);
@@ -253,7 +350,7 @@ function showLesson() {
 function showPlayground() {
     article.innerHTML = `<h2>Playground</h2><p>Tulis dan jalankan program Java sendiri di browser. Pilih contoh sebagai titik awal.</p>
         <label for="sample">Contoh program</label><select id="sample">${levels.map(level => `<optgroup label="${level.title}">${level.lessons.map(lesson => `<option value="${lesson.id}">${html(lesson.title)}</option>`).join('')}</optgroup>`).join('')}</select>
-        <dl><div><dt>Menjalankan kode</dt><dd>Gunakan kelas Main dengan metode public static void main(String[] args). Isi Masukan sebelum menjalankan jika program membaca System.in.</dd></div>
+        <dl><div><dt>Menjalankan kode</dt><dd>Gunakan kelas Main dengan metode public static void main(String[] args). Isi tab Input jika program membaca System.in. Coba Tebak output sebelum menjalankan.</dd></div>
         <div><dt>Di perangkatmu</dt><dd>Java dikompilasi oleh javac dan TeaVM di browser. Unduhan awal sekitar 8 MB. Pustaka Java di sini lebih terbatas daripada JDK lengkap.</dd></div>
         <div><dt>Menyimpan percobaan</dt><dd>Unduh Main.java sebelum memuat ulang halaman. Perubahan di editor dan berkas virtual tidak disimpan permanen.</dd></div></dl>`;
     const sample = $('#sample');
@@ -266,6 +363,7 @@ function showPlayground() {
 }
 
 function navigate() {
+    document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
     const hash = location.hash.slice(1);
     const playground = hash === 'playground';
     const exam = hash === 'kuis';
@@ -276,6 +374,8 @@ function navigate() {
     document.body.classList.toggle('playground', playground);
     $('.hero').hidden = playground;
     $('#time').hidden = !study;
+    bookmark.hidden = !study;
+    $('.mascot .hint-button').hidden = !study;
     $('.workspace').hidden = exam;
     quiz.hidden = playground;
     pager.hidden = !study;
@@ -293,6 +393,7 @@ function navigate() {
         currentIndex = Math.max(0, lessons.findIndex(lesson => lesson.id === hash));
         showLesson();
     }
+    updateBookmark();
     document.title = `${playground ? 'Playground' : $('#title').textContent} — KelasJava`;
     window.scrollTo(0, 0);
 }
