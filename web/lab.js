@@ -5,6 +5,7 @@ import { java } from '@codemirror/lang-java';
 import { HighlightStyle, syntaxHighlighting, indentUnit } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
 import { hints } from './hints.js';
+import { grade, clearReport, interruptReport, markEdited } from './report.js';
 
 const colors = HighlightStyle.define([
     { tag: tags.keyword, color: '#d5a4ff' },
@@ -17,6 +18,10 @@ const colors = HighlightStyle.define([
 ]);
 const lab = document.querySelector('#lab');
 const run = lab.querySelector('#run');
+const gradeButton = lab.querySelector('#grade');
+const gradingTab = lab.querySelector('#tab-grade');
+const predictTab = lab.querySelector('#tab-predict');
+let onScore;
 const input = lab.querySelector('#input');
 const output = lab.querySelector('#output');
 const status = lab.querySelector('#status');
@@ -44,6 +49,11 @@ const hintLine = StateField.define({
 });
 const extensions = [
     java(), hintLine, lineNumbers(), history(), drawSelection(), indentUnit.of('    '),
+    EditorView.updateListener.of(update => {
+        if (!update.docChanged || !current?.tests) return;
+        if (task?.grading) stop('Kode diubah. Tekan Nilai kode untuk menguji versi terbaru.');
+        markEdited();
+    }),
     EditorView.lineWrapping, EditorView.darkTheme.of(true),
     EditorView.contentAttributes.of({ 'aria-label': 'Kode Java', spellcheck: 'false' }),
     syntaxHighlighting(colors), keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab])
@@ -65,13 +75,15 @@ function panel(id) {
         lab.querySelector(`#${name}`).hidden = !active;
     }
 }
-tabs.forEach((tab, index) => {
+tabs.forEach(tab => {
     tab.onclick = () => panel(tab.getAttribute('aria-controls'));
     tab.onkeydown = event => {
-        const positions = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: tabs.length - 1 };
+        const visible = tabs.filter(item => !item.hidden);
+        const index = visible.indexOf(tab);
+        const positions = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: visible.length - 1 };
         if (!Object.hasOwn(positions, event.key)) return;
         event.preventDefault();
-        const next = tabs[(positions[event.key] + tabs.length) % tabs.length];
+        const next = visible[(positions[event.key] + visible.length) % visible.length];
         next.focus();
         next.click();
     };
@@ -82,7 +94,7 @@ function updateInputMarker() {
 input.addEventListener('input', updateInputMarker);
 
 export function showHint() {
-    const [anchor, text] = hints[current.id];
+    const [anchor, text] = current.hint ?? hints[current.id];
     const doc = editor.state.doc;
     const offset = doc.toString().indexOf(anchor);
     const line = offset < 0 ? null : doc.lineAt(offset);
@@ -113,27 +125,41 @@ function message(text, state, error = false) {
 
 function finish() {
     clearTimeout(task.timer);
+    const { button, grading } = task;
     task = null;
     predict.querySelector('button').disabled = false;
-    run.classList.remove('running');
-    run.querySelector('span').textContent = 'Jalankan';
-    run.title = 'Jalankan (Ctrl atau ⌘ + Enter)';
+    run.disabled = gradeButton.disabled = false;
+    button.classList.remove('running');
+    button.querySelector('span').textContent = grading ? 'Nilai kode' : 'Jalankan';
+    button.title = grading ? 'Uji dengan semua kasus' : 'Jalankan (Ctrl atau ⌘ + Enter)';
 }
 
 export function stop(reason = 'Eksekusi dihentikan.') {
     if (!task) return;
+    const { grading } = task;
     finish();
     // Menghentikan worker juga memutus perulangan yang tidak pernah selesai.
     runtime?.destroy();
     runtime = null;
-    message(reason, 'Dihentikan');
+    if (grading) {
+        interruptReport(reason);
+        status.textContent = 'Dihentikan';
+    } else {
+        message(reason, 'Dihentikan');
+    }
 }
 
 function phase({ stage }) {
     if (!task) return;
     clearTimeout(task.timer);
-    task.timer = setTimeout(() => stop('Batas waktu tercapai. Periksa koneksi atau kondisi perulanganmu.'), stage === 'run' ? 8000 : 60000);
-    message(`${phases[stage]}…`, 'Memproses');
+    const limit = stage === 'init' ? 60000 : task.grading ? 12000 : stage === 'run' ? 8000 : 60000;
+    task.timer = setTimeout(() => stop('Batas waktu tercapai. Periksa koneksi atau kondisi perulanganmu.'), limit);
+    if (task.grading) {
+        status.textContent = 'Menilai';
+        status.classList.remove('error');
+    } else {
+        message(`${phases[stage]}…`, 'Memproses');
+    }
 }
 
 function comparePrediction(prediction, stdout) {
@@ -149,21 +175,35 @@ function comparePrediction(prediction, stdout) {
     }
 }
 
-async function execute(prediction = '') {
+function tryInput(value) {
+    input.value = value;
+    updateInputMarker();
+    panel('stdin');
+    input.focus();
+}
+
+async function execute({ prediction = '', grading = false } = {}) {
     if (task) return stop();
     const moveFocus = predict.contains(document.activeElement);
-    panel('results');
+    panel(grading ? 'assessment' : 'results');
     if (moveFocus) lab.querySelector('#tab-output').focus({ preventScroll: true });
     verdict.hidden = true;
     const code = editor.state.doc.toString();
     const stdin = input.value;
-    if (!code.trim()) return message('Tulis kode di Main.java lebih dahulu.', 'Kode kosong', true);
-    const job = {};
+    if (grading) clearReport(true);
+    if (!code.trim()) {
+        if (grading) return interruptReport('Tulis solusi di Main.java sebelum menilai.');
+        return message('Tulis kode di Main.java lebih dahulu.', 'Kode kosong', true);
+    }
+    const button = grading ? gradeButton : run;
+    const job = { button, grading };
     task = job;
     predict.querySelector('button').disabled = true;
-    run.classList.add('running');
-    run.title = 'Hentikan eksekusi';
-    run.querySelector('span').textContent = 'Hentikan';
+    run.disabled = grading;
+    gradeButton.disabled = !grading;
+    button.classList.add('running');
+    button.title = 'Hentikan eksekusi';
+    button.querySelector('span').textContent = 'Hentikan';
     try {
         if (!runtime) {
             phase({ stage: 'init' });
@@ -175,6 +215,18 @@ async function execute(prediction = '') {
             });
             if (task !== job) return engine.destroy();
             runtime = engine;
+        }
+        if (grading) {
+            const score = await grade(current.tests, async testInput => {
+                phase({ stage: 'compile' });
+                const result = await runtime.run(code, { input: testInput });
+                if (task === job) return result;
+            }, tryInput);
+            if (task !== job) return;
+            status.textContent = score === undefined ? 'Gagal' : 'Selesai';
+            status.classList.toggle('error', score === undefined);
+            if (score !== undefined) onScore(current, score);
+            return;
         }
         phase({ stage: 'compile' });
         const result = await runtime.run(code, { input: stdin });
@@ -189,13 +241,16 @@ async function execute(prediction = '') {
         if (task !== job) return;
         runtime?.destroy();
         runtime = null;
-        message(`Java tidak dapat dijalankan. Gunakan browser terbaru yang mendukung WasmGC dan periksa koneksimu.\n${error.message}`, 'Gagal', true);
+        const reason = `Java tidak dapat dijalankan. Gunakan browser terbaru yang mendukung WasmGC dan periksa koneksimu.\n${error.message}`;
+        if (grading) interruptReport(reason);
+        message(reason, 'Gagal', true);
     } finally {
         if (task === job) {
             finish();
             // Pada layar pendek hasil bisa berada di bawah editor dan kotak masukan.
-            if (run.getBoundingClientRect().top > 0 && output.getBoundingClientRect().bottom > innerHeight) {
-                lab.querySelector('.terminal').scrollIntoView({ block: 'nearest' });
+            const resultArea = grading ? lab.querySelector('#assessment h3') : output;
+            if (button.getBoundingClientRect().top > 0 && resultArea.getBoundingClientRect().bottom > innerHeight) {
+                lab.querySelector('.terminal-bar').scrollIntoView({ block: 'start' });
             }
         }
     }
@@ -209,10 +264,11 @@ function load({ code, input: stdin = '' }) {
     guess.setCustomValidity('');
     verdict.hidden = true;
     panel(current.input !== undefined || stdin ? 'stdin' : 'results');
+    if (current.tests) clearReport();
     message('Jalankan kode untuk melihat hasilnya.', 'Siap');
 }
 
-export function openLab(lesson, playground) {
+export function openLab(lesson, playground, handleScore) {
     stop();
     if (dialog.open) dialog.close();
     if (current) {
@@ -224,6 +280,12 @@ export function openLab(lesson, playground) {
         }
     }
     current = lesson;
+    onScore = handleScore;
+    const coding = Boolean(lesson.tests);
+    lab.classList.toggle('coding-lab', coding);
+    gradeButton.hidden = gradingTab.hidden = !coding;
+    predictTab.hidden = coding;
+    lab.querySelector('.example-result').hidden = coding;
     draftKey = playground ? `lab-${lesson.id}` : lesson.id;
     const source = lab.querySelector('#source');
     source.hidden = !lesson.source;
@@ -231,7 +293,7 @@ export function openLab(lesson, playground) {
         const kind = lesson.source.endsWith('/') ? 'tree' : 'blob';
         source.href = `https://github.com/LALUARIFTA/java-materi/${kind}/main/BelajarJava/src/${lesson.source}`;
     }
-    lab.querySelector('#expected').textContent = lesson.expected;
+    lab.querySelector('#expected').textContent = lesson.expected ?? '';
     lab.querySelector('.example-result').open = false;
     load(drafts.get(draftKey) ?? lesson);
 }
@@ -254,7 +316,7 @@ predict.onsubmit = event => {
         guess.reportValidity();
         return;
     }
-    execute(value);
+    execute({ prediction: value });
 };
 function runCurrent() {
     if (!task && !lab.querySelector('#predict').hidden && guess.value) {
@@ -264,6 +326,7 @@ function runCurrent() {
     }
 }
 run.addEventListener('click', runCurrent);
+gradeButton.addEventListener('click', () => execute({ grading: true }));
 lab.addEventListener('keydown', event => {
     if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
         event.preventDefault();

@@ -17,6 +17,7 @@
         <a class="brand" href="#halo-java"><img src="cangkir.svg" width="41" height="41" alt=""><span>Kelas<b>Java</b></span></a>
         <nav aria-label="Navigasi utama">
             <a id="study" href="#halo-java"><i data-lucide="book-open"></i>Materi</a>
+            <a id="coding" href="#latihan" aria-label="Latihan coding"><i data-lucide="code-xml"></i>Latihan</a>
             <a id="playground" href="#playground"><i data-lucide="square-terminal"></i>Playground</a>
             <a id="quiz" href="#kuis"><i data-lucide="list-checks"></i>Kuis</a>
         </nav>
@@ -47,7 +48,7 @@
             <noscript>Aktifkan JavaScript untuk membuka kelas dan menjalankan contoh Java.</noscript>
             <section class="hero" aria-labelledby="title">
                 <div class="intro">
-                    <div class="meta"><span id="number"></span><span id="time"><i data-lucide="clock"></i><span></span></span></div>
+                    <div class="meta"><span id="number"></span><span id="time"><i data-lucide="clock"></i><span></span></span><span id="best" hidden><i data-lucide="trophy"></i><span></span></span></div>
                     <div class="title-line"><h1 id="title"></h1><button id="bookmark" aria-label="Simpan materi" aria-pressed="false" title="Simpan materi"><i data-lucide="bookmark"></i></button></div>
                     <p id="subtitle"></p>
                 </div>
@@ -66,6 +67,7 @@
                             <button id="copy" class="icon-button" title="Salin kode" aria-label="Salin kode"><i data-lucide="copy"></i></button>
                             <button id="expand" class="icon-button" title="Perbesar editor" aria-label="Perbesar editor"><i data-lucide="maximize-2"></i></button>
                             <button id="run" title="Jalankan (Ctrl atau ⌘ + Enter)"><i data-lucide="play"></i><span>Jalankan</span></button>
+                            <button id="grade" hidden title="Uji dengan semua kasus"><i data-lucide="badge-check"></i><span>Nilai kode</span></button>
                         </div>
                         <div id="editor"></div>
                         <div class="terminal">
@@ -74,6 +76,7 @@
                                     <button role="tab" id="tab-output" aria-controls="results" aria-selected="true"><i data-lucide="terminal"></i>Output</button>
                                     <button role="tab" id="tab-input" aria-controls="stdin" aria-selected="false" tabindex="-1"><i data-lucide="keyboard"></i>Input</button>
                                     <button role="tab" id="tab-predict" aria-controls="predict" aria-selected="false" tabindex="-1"><i data-lucide="sparkles"></i>Tebak output</button>
+                                    <button role="tab" id="tab-grade" aria-controls="assessment" aria-selected="false" tabindex="-1" hidden><i data-lucide="list-checks"></i>Penilaian</button>
                                 </div>
                                 <span id="status" role="status"></span>
                             </div>
@@ -84,6 +87,13 @@
                             <div id="stdin" role="tabpanel" aria-labelledby="tab-input" hidden>
                                 <label for="input">Masukan (stdin) sebelum program dijalankan</label>
                                 <textarea id="input" placeholder="Ketik masukan di sini" rows="3" spellcheck="false"></textarea>
+                            </div>
+                            <div id="assessment" role="tabpanel" aria-labelledby="tab-grade" hidden>
+                                <p class="stale" hidden>Kode sudah berubah. Tekan Nilai kode untuk memperbarui hasil.</p>
+                                <h3 role="status"></h3>
+                                <progress aria-label="Kasus yang selesai" hidden></progress>
+                                <p class="grade-note"></p>
+                                <div class="cases"></div>
                             </div>
                             <div id="predict" role="tabpanel" aria-labelledby="tab-predict" hidden>
                                 <form>
@@ -126,6 +136,7 @@
         <div id="resume"></div>
         <h3>Progres per jenjang</h3>
         <div id="level-stats"></div>
+        <div id="exercise-progress"></div>
         <h3>Materi tersimpan</h3>
         <div id="bookmarks"></div>
     </dialog>

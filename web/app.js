@@ -1,13 +1,15 @@
 import './style.css';
-import { createIcons, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Bookmark, BookMarked,
+import './exercises.css';
+import { createIcons, ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, BookOpen, Bookmark, BookMarked, CodeXml,
     Check, ChevronDown, Clock, Coffee, Copy, Download, Keyboard, Lightbulb, ListChecks, Maximize2,
     Menu, Moon, Play, RotateCcw, ScanLine, Search, Sparkles, SquareTerminal, Sun, Target,
     Terminal, Trophy, X } from 'lucide';
 import { lessons, levels } from './lessons.js';
+import { exercises, exerciseLevels } from './exercises.js';
 import { openLab, showHint, stop } from './lab.js';
 
 const $ = selector => document.querySelector(selector);
-const icons = { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Bookmark, BookMarked, Check,
+const icons = { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, BookOpen, Bookmark, BookMarked, CodeXml, Check,
     ChevronDown, Clock, Coffee, Copy, Download, Keyboard, Lightbulb, ListChecks, Maximize2,
     Menu, Moon, Play, RotateCcw, ScanLine, Search, Sparkles, SquareTerminal, Sun, Target,
     Terminal, Trophy, X };
@@ -25,6 +27,8 @@ const scope = $('#scope');
 const practice = $('#practice');
 let examLessons = lessons;
 let currentIndex = 0;
+let exerciseIndex = 0;
+let coding = false;
 let labIndex = 0;
 let examIndex = 0;
 let score = 0;
@@ -45,6 +49,13 @@ const library = $('#library');
 const bookmark = $('#bookmark');
 let done = lessonIds(read('selesai'));
 let favorites = lessonIds(read('simpan'));
+const scoreKey = 'skor:';
+const scores = new Map();
+for (const item of exercises) {
+    const stored = read(scoreKey + item.id);
+    if (stored !== null) scores.set(item.id, Number(stored));
+}
+const mastered = item => scores.get(item.id) === 100;
 const lastId = read('terakhir');
 let recent = lessons.find(item => item.id === lastId);
 let toastTimer;
@@ -55,6 +66,16 @@ function toast(text) {
     note.textContent = text;
     note.hidden = false;
     toastTimer = setTimeout(() => { note.hidden = true; }, 2600);
+}
+
+function storeScore(item, score) {
+    const previous = scores.get(item.id) ?? -1;
+    if (score <= previous) return;
+    scores.set(item.id, score);
+    const saved = save(scoreKey + item.id, String(score));
+    progress();
+    if (score === 100) $('.progress-title').classList.add('celebrate');
+    if (!saved) toast('Skor hanya tersimpan di tab ini.');
 }
 
 function updateBookmark() {
@@ -84,6 +105,9 @@ function renderLibrary() {
         const total = lessons.filter(item => done.has(item.id)).length;
         return `<div><span>${title}</span><progress aria-label="${title}" value="${total}" max="${lessons.length}"></progress><span>${total} / ${lessons.length}</span></div>`;
     }).join('');
+    const unfinished = exercises.find(item => !mastered(item));
+    $('#exercise-progress').innerHTML = `<a href="#${unfinished?.id ?? 'latihan'}">
+        <i data-lucide="code-xml"></i>Latihan coding · ${exercises.filter(mastered).length}/${exercises.length} tuntas<i data-lucide="arrow-right"></i></a>`;
     $('#bookmarks').innerHTML = lessons.filter(item => favorites.has(item.id))
         .map(item => `<a href="#${item.id}"><i data-lucide="bookmark"></i>${html(item.title)}</a>`).join('') ||
         '<p>Tekan ikon penanda di samping judul untuk menyimpan materi di sini.</p>';
@@ -103,6 +127,11 @@ window.addEventListener('storage', ({ key, newValue }) => {
     } else if (key === 'kelasjava:selesai') {
         done = lessonIds(newValue);
         progress();
+    } else if (key?.startsWith(`kelasjava:${scoreKey}`)) {
+        const id = key.slice(`kelasjava:${scoreKey}`.length);
+        if (newValue === null) scores.delete(id);
+        else scores.set(id, Number(newValue));
+        if (coding) progress();
     } else {
         return;
     }
@@ -135,70 +164,106 @@ $('#theme').onclick = () => {
 const sections = [];
 const tracks = [];
 const keywords = [];
-let section;
-let index = 0;
+let links = [];
+let catalog;
 scope.add(new Option(`Semua jenjang (${count} soal)`, ''));
 for (const level of levels) {
-    const button = document.createElement('button');
-    button.textContent = level.title;
-    button.onclick = () => {
-        const next = level.lessons.find(item => !done.has(item.id)) ?? level.lessons[0];
-        search.value = '';
-        if (location.hash === `#${next.id}`) {
-            filterLessons();
-            menu(false);
-        } else {
-            location.hash = next.id;
-        }
-    };
-    tracks.push(button);
-    $('#tracks').append(button);
     scope.add(new Option(`${level.title} (${level.lessons.length} soal)`, level.title));
-    for (const item of level.lessons) {
-        if (section?.title !== item.section) {
-            const group = document.createElement('details');
-            group.innerHTML = `<summary><span></span><i data-lucide="chevron-down"></i></summary>`;
-            section = { group, title: item.section, level: level.title };
-            sections.push(section);
-            syllabus.append(group);
-        }
-        const link = document.createElement('a');
-        link.href = `#${item.id}`;
-        link.innerHTML = `<span class="step"><span>${++index}</span><i data-lucide="check"></i></span>${html(item.title)}`;
-        section.group.append(link);
-        keywords.push([item.title, item.id, item.section, item.level, item.intro, ...item.terms.map(([term]) => term)].join(' ').toLowerCase());
-    }
 }
-const links = [...syllabus.querySelectorAll('a')];
+
+function buildSidebar() {
+    const items = coding ? exercises : lessons;
+    if (catalog === items) return;
+    catalog = items;
+    sections.length = tracks.length = keywords.length = 0;
+    $('#tracks').replaceChildren();
+    syllabus.replaceChildren();
+    syllabus.setAttribute('aria-label', coding ? 'Pilih latihan' : 'Pilih materi');
+    $('.progress-title strong').textContent = coding ? 'Progres latihan' : 'Progres belajar';
+    $('.progress-box progress').setAttribute('aria-label', coding ? 'Latihan tuntas' : 'Materi selesai');
+    search.value = '';
+    search.placeholder = coding ? 'Cari semua latihan' : 'Cari semua materi';
+    search.setAttribute('aria-label', search.placeholder);
+    let index = 0;
+    for (const level of coding ? exerciseLevels : levels) {
+        const button = document.createElement('button');
+        button.textContent = level.title;
+        button.onclick = () => {
+            const next = level.lessons.find(item => !(coding ? mastered(item) : done.has(item.id))) ?? level.lessons[0];
+            search.value = '';
+            if (location.hash === `#${next.id}`) {
+                filterLessons();
+                menu(false);
+            } else {
+                location.hash = next.id;
+            }
+        };
+        tracks.push(button);
+        $('#tracks').append(button);
+        let section;
+        for (const item of level.lessons) {
+            if (section?.title !== item.section) {
+                const group = document.createElement('details');
+                group.innerHTML = `<summary><span></span><i data-lucide="chevron-down"></i></summary>`;
+                section = { group, title: item.section, level: level.title };
+                sections.push(section);
+                syllabus.append(group);
+            }
+            const link = document.createElement('a');
+            link.href = `#${item.id}`;
+            link.innerHTML = `<span class="step"><span>${++index}</span><i data-lucide="check"></i></span>${html(item.title)}${coding ? '<small></small>' : ''}`;
+            section.group.append(link);
+            keywords.push([item.title, item.id, item.section, item.level, item.intro,
+                ...(item.terms?.map(([term]) => term) ?? [])].join(' ').toLowerCase());
+        }
+    }
+    links = [...syllabus.querySelectorAll('a')];
+    drawIcons(syllabus);
+    if (!coding) progress();
+}
 
 function filterLessons() {
     const term = search.value.trim().toLowerCase();
-    const active = lessons[currentIndex].level;
+    const selected = coding ? exerciseIndex : currentIndex;
+    const active = catalog[selected].level;
     tracks.forEach(button => button.setAttribute('aria-pressed', String(!term && button.textContent === active)));
     let matches = 0;
     links.forEach((link, i) => {
-        link.hidden = term ? !keywords[i].includes(term) : lessons[i].level !== active;
+        link.hidden = term ? !keywords[i].includes(term) : catalog[i].level !== active;
         if (!link.hidden) matches++;
     });
     for (const { group, title, level } of sections) {
         group.hidden = !group.querySelector('a:not([hidden])');
         group.open = !group.hidden;
-        group.querySelector('summary span').textContent = term ? `${level}: ${title}` : title;
+        group.querySelector('summary span').textContent = term && !coding ? `${level}: ${title}` : title;
     }
-    $('#matches').textContent = term ? (matches ? `${matches} materi ditemukan` : 'Tidak ada hasil. Coba kata lain.') : '';
+    $('#matches').textContent = term ? (matches ? `${matches} ${coding ? 'latihan' : 'materi'} ditemukan` : 'Tidak ada hasil. Coba kata lain.') : '';
     syllabus.scrollTop = 0;
-    const link = links[currentIndex];
+    const link = links[selected];
     if (!term && link.offsetTop + link.offsetHeight > syllabus.clientHeight) {
         syllabus.scrollTop = link.offsetTop - syllabus.clientHeight / 2;
     }
 }
 search.addEventListener('input', filterLessons);
 function progress() {
-    $('#percent').textContent = `${Math.round(done.size * 100 / count)}%`;
-    $('.progress-box progress').max = count;
-    $('.progress-box progress').value = done.size;
-    $('#completed').textContent = `${done.size} dari ${count} materi selesai`;
-    links.forEach((link, index) => link.classList.toggle('done', done.has(lessons[index].id)));
+    const total = catalog.length;
+    const completed = coding ? exercises.filter(mastered).length : done.size;
+    $('#percent').textContent = `${Math.round(completed * 100 / total)}%`;
+    $('.progress-box progress').max = total;
+    $('.progress-box progress').value = completed;
+    $('#completed').textContent = `${completed} dari ${total} ${coding ? 'latihan tuntas' : 'materi selesai'}`;
+    links.forEach((link, index) => {
+        const item = catalog[index];
+        link.classList.toggle('done', coding ? mastered(item) : done.has(item.id));
+        if (coding) {
+            const score = scores.get(item.id);
+            link.querySelector('small').textContent = score === undefined ? '' : `${score}/100`;
+        }
+    });
+    if (coding) {
+        const score = scores.get(exercises[exerciseIndex].id);
+        $('#best span').textContent = score === undefined ? 'Belum dinilai' : `Terbaik: ${score}/100`;
+    }
 }
 function menu(open) {
     document.body.classList.toggle('menu-open', open);
@@ -336,6 +401,10 @@ function showLesson() {
         <div class="challenge"><h3><i data-lucide="target"></i>Coba sendiri<button class="hint-button" aria-haspopup="dialog">Petunjuk</button></h3><p>${html(lesson.challenge)}</p>
         <details><summary>Lihat pembahasan<i data-lucide="chevron-down"></i></summary><p>${html(lesson.solution)}</p></details></div>`;
     article.querySelector('.hint-button').onclick = showHint;
+    const related = exercises.filter(item => item.lesson === lesson.id);
+    for (const exercise of related) {
+        article.insertAdjacentHTML('beforeend', `<a class="related" href="#${exercise.id}"><i data-lucide="code-xml"></i>Latihan: ${html(exercise.title)}<i data-lucide="arrow-right"></i></a>`);
+    }
     showPractice(lesson.jdk);
     openLab(lesson, false);
     showQuestion(currentIndex, false);
@@ -345,6 +414,41 @@ function showLesson() {
         <a class="primary" href="#${next ? next.id : 'kuis'}">${next ? 'Materi berikutnya' : 'Kerjakan kuis'}<i data-lucide="arrow-right"></i></a>`;
     drawIcons(pager);
     drawIcons(article);
+}
+
+function showExercise() {
+    const exercise = exercises[exerciseIndex];
+    const lesson = lessons.find(item => item.id === exercise.lesson);
+    const example = exercise.tests[0];
+    const total = exercise.tests.length;
+    $('#coding').href = `#${exercise.id}`;
+    links[exerciseIndex].setAttribute('aria-current', 'step');
+    search.value = '';
+    filterLessons();
+    progress();
+    $('#number').textContent = `${exercise.level} · Latihan ${number(exerciseIndex)}`;
+    $('#title').textContent = exercise.title;
+    $('#subtitle').textContent = exercise.intro;
+    article.innerHTML = `<h2><i data-lucide="code-xml"></i>Latihan coding</h2>
+        <div class="spec"><h3>Input</h3><p>${html(exercise.inputFormat)}</p>
+        <h3>Output</h3><p>${html(exercise.outputFormat)}</p></div>
+        <div class="samples">
+            <div><h3>Contoh input</h3><pre>${html(example.input)}</pre></div>
+            <div><h3>Contoh output</h3><pre>${html(example.expected)}</pre></div>
+        </div>
+        <div class="challenge"><h3><i data-lucide="target"></i>Cara penilaian<button class="hint-button" aria-haspopup="dialog">Petunjuk</button></h3>
+        <p>Lengkapi kode di Main.java. <strong>Jalankan</strong> untuk mencoba input sendiri. <strong>Nilai kode</strong> menguji ${total} kasus, masing-masing ${100 / total} poin. Skor 100 menuntaskan latihan.</p>
+        <details><summary>Aturan keluaran<i data-lucide="chevron-down"></i></summary>
+        <p>Gunakan System.in dan System.out. Huruf besar, spasi di tengah, dan urutan baris harus sesuai. Spasi di ujung baris dan satu baris baru terakhir diabaikan. Jangan cetak petunjuk masukan.</p></details></div>
+        <a class="related" href="#${lesson.id}"><i data-lucide="book-open"></i>Pelajari ${html(lesson.title)}<i data-lucide="arrow-right"></i></a>`;
+    article.querySelector('.hint-button').onclick = showHint;
+    const prev = exercises[exerciseIndex - 1];
+    const next = exercises[exerciseIndex + 1];
+    pager.innerHTML = `${prev ? `<a href="#${prev.id}"><i data-lucide="arrow-left"></i>Sebelumnya</a>` : ''}
+        <a class="primary" href="#${next?.id ?? 'kuis'}">${next ? 'Latihan berikutnya' : 'Kerjakan kuis'}<i data-lucide="arrow-right"></i></a>`;
+    drawIcons(article);
+    drawIcons(pager);
+    openLab(exercise, false, storeScore);
 }
 
 function showPlayground() {
@@ -367,24 +471,29 @@ function navigate() {
     const hash = location.hash.slice(1);
     const playground = hash === 'playground';
     const exam = hash === 'kuis';
-    const study = !playground && !exam;
+    coding = hash === 'latihan' || hash.startsWith('latihan/');
+    const study = !playground && !exam && !coding;
     menu(false);
+    buildSidebar();
     document.querySelectorAll('[aria-current]').forEach(item => item.removeAttribute('aria-current'));
-    $(exam ? '#quiz' : playground ? '#playground' : '#study').setAttribute('aria-current', 'page');
+    $(exam ? '#quiz' : playground ? '#playground' : coding ? '#coding' : '#study').setAttribute('aria-current', 'page');
+    document.body.classList.toggle('coding', coding);
+    $('#best').hidden = !coding;
     document.body.classList.toggle('playground', playground);
     $('.hero').hidden = playground;
     $('#time').hidden = !study;
     bookmark.hidden = !study;
-    $('.mascot .hint-button').hidden = !study;
+    $('.mascot .hint-button').hidden = exam;
     $('.workspace').hidden = exam;
-    quiz.hidden = playground;
-    pager.hidden = !study;
+    quiz.hidden = playground || coding;
+    pager.hidden = !study && !coding;
     $('.exam-filter').hidden = !exam;
-    if (!study) {
-        practice.hidden = true;
-        filterLessons();
-    }
-    if (exam) {
+    if (!study) practice.hidden = true;
+    if (exam || playground) filterLessons();
+    if (coding) {
+        exerciseIndex = Math.max(0, exercises.findIndex(item => item.id === hash));
+        showExercise();
+    } else if (exam) {
         stop();
         startExam();
     } else if (playground) {
@@ -399,6 +508,5 @@ function navigate() {
 }
 
 drawIcons();
-progress();
 navigate();
 window.addEventListener('hashchange', navigate);

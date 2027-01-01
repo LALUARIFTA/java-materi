@@ -1,6 +1,6 @@
 # KelasJava
 
-**[Mulai belajar](https://laluarifta.github.io/java-materi/)** · [Playground](https://laluarifta.github.io/java-materi/#playground) · [Kuis](https://laluarifta.github.io/java-materi/#kuis)
+**[Mulai belajar](https://laluarifta.github.io/java-materi/)** · [Latihan coding](https://laluarifta.github.io/java-materi/#latihan) · [Playground](https://laluarifta.github.io/java-materi/#playground) · [Kuis](https://laluarifta.github.io/java-materi/#kuis)
 
 60 materi Java berbahasa Indonesia. Setiap materi menyertakan program yang bisa disunting, hasil pembanding, tantangan, pembahasan, dan soal dengan umpan balik.
 
@@ -19,6 +19,18 @@
 5. Tandai materi melalui ikon di sebelah judul. Buka **Belajarku** untuk melihat daftar tersimpan, progres per jenjang, dan melanjutkan materi terakhir. Data ini tersimpan di browser yang sama bila penyimpanan lokal diizinkan.
 
 [CodeMirror](https://codemirror.net/) dan [Java WASM](https://github.com/live-codes/java) memungkinkan penyuntingan serta kompilasi dengan `javac` dan TeaVM di perangkatmu. Gunakan browser terbaru dengan dukungan WebAssembly GC. Saat pertama dijalankan, alat kompilasi diunduh sekitar 8 MB. Perubahan di editor hilang saat halaman dimuat ulang; berkas virtual hanya berlaku selama satu eksekusi.
+
+## Latihan coding dengan penilaian otomatis
+
+Tersedia 18 latihan, masing-masing enam soal untuk [Dasar](https://laluarifta.github.io/java-materi/#latihan/jumlah), [Menengah](https://laluarifta.github.io/java-materi/#latihan/balik-kata), dan [Mahir](https://laluarifta.github.io/java-materi/#latihan/indeks).
+
+1. Baca format input dan output. Lengkapi `Main.java` menggunakan `System.in` dan `System.out`.
+2. **Jalankan** mencoba kode dengan isi tab **Input** tanpa mengubah skor.
+3. **Nilai kode** menjalankan solusi terhadap lima kasus terpisah, termasuk contoh dan kasus batas. Setiap keluaran benar bernilai 20 poin. Urutan baris dan kapitalisasi harus tepat. Spasi atau tab di akhir baris dan satu pemisah baris terakhir diabaikan.
+4. Di **Penilaian**, buka rincian kasus untuk membandingkan hasil. Pilih **Coba input ini** untuk mencoba ulang satu kasus. Kesalahan kompilasi dan penilaian yang dihentikan tidak mengubah skor.
+5. Nilai 100 menuntaskan latihan. Skor terbaik tersimpan di browser, terpisah dari materi dan kuis. Lihat jumlah latihan tuntas di **Belajarku**. Unduh kode sebelum memuat ulang halaman.
+
+Penilaian ini untuk latihan mandiri. Kode dijalankan di perangkatmu dan dinilai berdasarkan keluaran, bukan cara penulisan atau kompleksitas algoritmanya.
 
 ## Praktik tingkat mahir dengan JDK 21
 

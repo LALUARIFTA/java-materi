@@ -26,6 +26,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci
+      - run: node --test test/grading.test.js
       - run: npm run build
       - name: Uji batas nilai
         working-directory: BelajarJava
