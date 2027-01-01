@@ -1,35 +1,24 @@
-
 public class TipeData {
     public static void main(String[] args) {
-        
-//anatomi int value = 10;
-//int adalah tipe data
-//value adalah variabel
-//10 adalah nilai dari variabel tersebut
+        // Tipe, nama variabel, lalu nilai awal. Garis bawah memisahkan ribuan.
+        byte jumlahPertemuan = 12;
+        short kapasitas = 250;
+        int peserta = 123;
+        long ukuranBerkas = 3_000_000_000L;
+        float durasiJam = 1.5f;
+        double nilai = 87.75;
+        char kelas = 'A';
+        boolean masihTersedia = peserta < kapasitas;
 
+        System.out.println("Kelas " + kelas + ": " + peserta + " dari " + kapasitas + " kursi");
+        System.out.println("Masih tersedia: " + masihTersedia);
+        System.out.println(jumlahPertemuan + " pertemuan, masing-masing " + durasiJam + " jam");
+        System.out.println("Ukuran berkas: " + ukuranBerkas + " byte");
 
-//        Tipe Data Primitif
-//        1. Byte 
-        byte value = 10;
-        byte anotherValue = -10;
-//        2. Short
-        short value1 = 15000;
-        short anotherValue1 = -20000;
-//        3. Int
-        int value2 = 150000;
-        int anotherValue2 = -200000;
-//        4. Long
-        long value3 = 150000L;
-        long anotherValue3 = -200000L;
-//        5. Float
-        float value4 = 3.5f;
-//        6. Double
-        double value5 = 5.0;
-//        7. Boolean
-        boolean value6 = true;
-        boolean anotherValue6 = false;
-//        8. char
-        char item = 'A';
+        final int NILAI_MAKSIMUM = 100;
+        double maksimum = NILAI_MAKSIMUM; // int ke double secara otomatis
+        int nilaiBulat = (int) nilai;     // Bagian pecahan dibuang, bukan dibulatkan.
+        System.out.println("Nilai: " + nilai + " dari " + maksimum);
+        System.out.println("Setelah konversi ke int: " + nilaiBulat);
     }
-  
 }

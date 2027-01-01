@@ -1,31 +1,20 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Operator;
 
-/**
- *
- * @author gawah
- */
 public class Conditional {
-
     public static void main(String[] args) {
-//    &&	Conditional-AND
-//    ||        Conditional-OR
-        int value = 4;
-        int anotherValue = 5;
-        System.out.println("Conditional AND");
-        boolean result = value == 3 && anotherValue == 5;
-        boolean anotherResult = value != 3 && anotherValue == 5;
-        System.out.println("Hasil Operator AND pada syarat value == 3 dan anotherValue == 5 adalah " + result);
-        System.out.println("Hasil Operator AND pada syarat value != 3 dan anotherValue == 5 adalah " + anotherResult);
-        System.out.println();
-        System.out.println("Conditional OR");
-        result = value == 3 || anotherValue == 5;
-        anotherResult = value != 3 || anotherValue == 5;
-        System.out.println("Hasil Operator OR pada syarat value == 3 dan anotherValue == 5 adalah " + result);
-        System.out.println("Hasil Operator OR pada syarat value != 3 dan anotherValue == 5 adalah " + anotherResult);
-        System.out.println();
+        boolean terdaftar = true;
+        boolean sudahBayar = false;
+        boolean penerimaBeasiswa = true;
+
+        boolean biayaTerpenuhi = sudahBayar || penerimaBeasiswa;
+        boolean bolehMasuk = terdaftar && biayaTerpenuhi;
+        System.out.println("Sudah bayar atau mendapat beasiswa: " + biayaTerpenuhi);
+        System.out.println("Terdaftar dan biaya terpenuhi: " + bolehMasuk);
+        System.out.println(bolehMasuk ? "Silakan masuk" : "Periksa pendaftaran");
+
+        // Saat syarat kiri false, && tidak mengevaluasi pembagian di kanan.
+        int pembagi = 0;
+        boolean habisDibagi = pembagi != 0 && 12 % pembagi == 0;
+        System.out.println("Pembagi valid dan sisa pembagian 12 nol: " + habisDibagi);
     }
 }

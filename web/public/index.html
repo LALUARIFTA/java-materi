@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Pelajari Java dalam bahasa Indonesia. Ubah dan jalankan kode, coba masukan sendiri, lalu uji pemahaman dengan kuis interaktif.">
+    <title>KelasJava — Belajar Java interaktif</title>
+    <link rel="icon" href="cangkir.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="app.css">
+    <script defer src="java/java-wasm.iife.js"></script>
+    <script type="module" src="app.js"></script>
+</head>
+<body>
+    <a class="skip" href="#utama">Ke materi utama</a>
+    <header class="topbar">
+        <button class="icon-button open-menu" aria-label="Daftar materi" aria-expanded="false" aria-controls="sidebar"><i data-lucide="menu"></i></button>
+        <a class="brand" href="#halo-java"><img src="cangkir.svg" width="42" height="42" alt="">KelasJava</a>
+        <nav aria-label="Navigasi utama">
+            <a id="study" href="#halo-java"><i data-lucide="book-open"></i>Materi</a>
+            <a id="playground" href="#playground"><i data-lucide="square-terminal"></i>Playground</a>
+            <a id="quiz" href="#kuis"><i data-lucide="list-checks"></i>Kuis</a>
+        </nav>
+        <div class="utilities">
+            <button class="icon-button" id="theme" aria-label="Aktifkan tema gelap" title="Aktifkan tema gelap"><i data-lucide="moon"></i><i data-lucide="sun"></i></button>
+            <a class="github" target="_blank" rel="noopener" href="https://github.com/LALUARIFTA/java-materi" aria-label="Repositori GitHub">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.1.79-.25.79-.56l-.02-2.17c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.73.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.39.96.1-.75.41-1.26.74-1.55-2.58-.3-5.29-1.29-5.29-5.74 0-1.27.45-2.3 1.19-3.12-.12-.29-.52-1.47.11-3.08 0 0 .97-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.5 3.19-1.19 3.19-1.19.63 1.61.23 2.79.11 3.08.74.82 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.15l-.01 3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
+                <span>GitHub</span><i data-lucide="arrow-up-right"></i>
+            </a>
+        </div>
+    </header>
+    <div class="layout">
+        <div class="shade" hidden></div>
+        <aside id="sidebar" aria-label="Daftar materi">
+            <div class="progress-box">
+                <div><strong>Progres belajar</strong><b id="percent"></b></div>
+                <progress aria-label="Materi selesai" value="0"></progress>
+                <p id="completed"></p>
+            </div>
+            <nav id="syllabus" aria-label="Pilih materi"></nav>
+        </aside>
+        <main id="utama" tabindex="-1">
+            <noscript>Aktifkan JavaScript untuk membuka kelas dan menjalankan contoh Java.</noscript>
+            <section class="hero" aria-labelledby="title">
+                <div class="intro">
+                    <div class="meta"><span id="number"></span><span id="time"><i data-lucide="clock"></i><span></span></span></div>
+                    <h1 id="title"></h1>
+                    <p id="subtitle"></p>
+                </div>
+                <img src="komputer.svg" width="400" height="218" alt="">
+            </section>
+            <div class="workspace">
+                <article id="explanation"></article>
+                <section id="lab" aria-label="Demo Java">
+                    <div class="console">
+                        <div class="toolbar">
+                            <span class="file"><i data-lucide="coffee"></i>Main.java</span>
+                            <button id="reset" class="icon-button" title="Kembalikan contoh" aria-label="Kembalikan contoh"><i data-lucide="rotate-ccw"></i></button>
+                            <button id="copy" class="icon-button" title="Salin kode" aria-label="Salin kode"><i data-lucide="copy"></i></button>
+                            <button id="expand" class="icon-button" title="Perbesar editor" aria-label="Perbesar editor"><i data-lucide="maximize-2"></i></button>
+                            <button id="run" title="Jalankan (Ctrl atau ⌘ + Enter)"><i data-lucide="play"></i><span>Jalankan</span></button>
+                        </div>
+                        <div id="editor"></div>
+                        <details class="stdin">
+                            <summary><i data-lucide="keyboard"></i>Masukan (stdin)<i data-lucide="chevron-down"></i></summary>
+                            <textarea id="input" aria-label="Masukan program" placeholder="Ketik masukan sebelum menjalankan program" rows="2" spellcheck="false"></textarea>
+                        </details>
+                        <div class="terminal">
+                            <div class="terminal-bar"><i data-lucide="terminal"></i>Output<span id="status"></span></div>
+                            <pre id="output" role="status" aria-live="polite"></pre>
+                        </div>
+                    </div>
+                    <div class="lab-footer"><a id="source" target="_blank" rel="noopener"><i data-lucide="file-code-2"></i>Contoh lengkap<i data-lucide="arrow-up-right"></i></a><span class="shortcut"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> untuk menjalankan</span></div>
+                    <div id="notice" role="status" hidden></div>
+                </section>
+            </div>
+            <section class="question" id="question" aria-label="Kuis"></section>
+            <nav class="pager" aria-label="Urutan belajar"></nav>
+        </main>
+    </div>
+    <dialog aria-label="Editor layar penuh"></dialog>
+</body>
+</html>

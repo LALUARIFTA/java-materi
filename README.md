@@ -1,37 +1,53 @@
-# Belajar Java Fundamental
+# KelasJava
 
-Kumpulan latihan tipe data, string, operator, input terminal, dan array. Setiap contoh dijalankan sebagai program terpisah. [BelajarJava.java](BelajarJava/src/BelajarJava.java) hanya berisi daftar materi dan `main` kosong, jadi pilih kelas latihan yang ingin dicoba.
+**[Buka website belajar Java](https://laluarifta.github.io/java-materi/)** · [Playground](https://laluarifta.github.io/java-materi/#playground) · [Kuis](https://laluarifta.github.io/java-materi/#kuis)
 
-## Coba penjumlahan dengan Scanner
+Belajar Java dalam bahasa Indonesia lewat 16 materi dengan contoh yang bisa diubah dan dijalankan langsung di browser. Tidak perlu memasang JDK untuk mencoba demo.
 
-Gunakan JDK 21. Konfigurasi [proyek NetBeans](BelajarJava/nbproject/project.properties) memakai level bahasa Java 20. Perintah berikut dapat dijalankan dari direktori utama repo tanpa NetBeans atau pustaka tambahan:
+## Mulai dalam satu menit
+
+1. Buka [Halo, Java!](https://laluarifta.github.io/java-materi/#halo-java) dan tekan **Jalankan**. Hasilnya `Halo, Java!`.
+2. Ganti `Java` dengan namamu di editor, lalu tekan **Ctrl+Enter** atau **⌘+Enter**. Bandingkan hasilnya.
+3. Jawab **Cek pemahaman** dengan benar untuk menandai materi selesai. Progres tersimpan di browser yang sama jika penyimpanan lokal diizinkan.
+4. Pada [contoh Scanner](https://laluarifta.github.io/java-materi/#scanner), isi **Masukan (stdin)** dengan `7 5` sebelum menjalankan. Hasilnya `12`.
+
+| Urutan | Materi | Contoh yang bisa dicoba |
+| --- | --- | --- |
+| 1–6 | Program pertama, tipe data, String, operator, Scanner, BufferedReader | [Pembagian bulat dan desimal](https://laluarifta.github.io/java-materi/#operator) |
+| 7–11 | Percabangan, perulangan, array, metode, kelas dan objek | [Peminjaman buku](https://laluarifta.github.io/java-materi/#oop) |
+| 12–15 | Koleksi, penanganan kesalahan, berkas, lambda dan Stream | [Saring nilai yang lulus](https://laluarifta.github.io/java-materi/#stream) |
+| 16 | Proyek rekap nilai kelas | [Uji nilai 0, 74, 75, 100 dan 101](https://laluarifta.github.io/java-materi/#rekap-nilai), satu per baris |
+
+Editor memakai [CodeMirror](https://codemirror.net/) dan [Java WASM](https://github.com/live-codes/java) untuk mengompilasi `Main.java` dengan `javac` dan TeaVM di perangkatmu. Gunakan browser terbaru dengan dukungan WebAssembly GC. Eksekusi pertama mengunduh alat kompilasi sekitar 8 MB. Pustaka Java di browser tidak selengkap JDK; berkas virtual hanya berlaku selama satu eksekusi. Salin kode yang ingin disimpan sebelum memuat ulang halaman.
+
+## Contoh lengkap dengan JDK 21
+
+Program di [BelajarJava/src](BelajarJava/src/) dapat dijalankan secara terpisah. Dari direktori utama repositori:
 
 ```sh
 cd BelajarJava
-javac -encoding UTF-8 -d out src/IOJava/ScannerJava.java
-java -cp out IOJava.ScannerJava
+javac --release 21 -encoding UTF-8 -d out -sourcepath src src/BelajarJava.java
+java -cp out BelajarJava
 ```
 
-Masukkan dua angka, masing-masing diikuti Enter. Periksa hasil penjumlahan di terminal. Untuk mencoba operator tanpa masukan, tetap dari folder `BelajarJava`:
+Pilih satu nomor sesuai urutan di website. Untuk menjalankan kelas tertentu atau menguji batas kelulusan, tetap di direktori `BelajarJava`:
 
 ```sh
-javac -encoding UTF-8 -d out src/Operator/Arithmetic.java
-java -cp out Operator.Arithmetic
+java -cp out IOJava.ScannerJava
+java -cp out Proyek.RekapNilai
+javac --release 21 -encoding UTF-8 -cp out -d out test/UjiNilai.java
+java -cp out UjiNilai
 ```
 
-Pada bagian sisa bagi, `8 % 2` menghasilkan `0` dan `9 % 2` menghasilkan `1`.
+Di NetBeans buka folder `BelajarJava` melalui **File → Open Project**. Gunakan **Run Project** untuk menu atau **Run File** untuk satu contoh.
 
-## Peta latihan
+## Menjalankan website secara lokal
 
-| Topik | Kode | Fokus |
-| --- | --- | --- |
-| Dasar | [TipeData](BelajarJava/src/TipeData.java) dan [Sring](BelajarJava/src/Sring.java) | Tipe primitif, karakter, panjang string, dan akses karakter |
-| Operator | [Operator/](BelajarJava/src/Operator/) | Aritmatika, penugasan, operator unary, perbandingan, dan kondisi |
-| Input | [ScannerJava](BelajarJava/src/IOJava/ScannerJava.java) dan [BufferedReader](BelajarJava/src/IOJava/BufferedReader.java) | Baca angka dari terminal |
-| Array | [Inisialisasi](BelajarJava/src/Array/inisiasiAray.java), [perulangan](BelajarJava/src/Array/LoopingArray.java), [multidimensi](BelajarJava/src/Array/MultiDimensionalArray.java) | Indeks, panjang, dan penelusuran elemen |
+Dengan Node.js 24, dari direktori utama repositori:
 
-Di NetBeans, pilih **File → Open Project**, buka `BelajarJava`, lalu gunakan **Run File** pada contoh yang dipilih. Nama berkas `Sring.java` dan `inisiasiAray.java` mengikuti ejaan dalam repo.
+```sh
+npm ci
+npm run dev
+```
 
-## Kendala kompilasi
-
-Kelas lokal `IOJava.BufferedReader` memiliki nama sederhana yang sama dengan impor `java.io.BufferedReader`. Ini menghalangi kompilasi seluruh proyek sekaligus. Perintah di atas hanya mengompilasi kelas yang diperlukan. Untuk mempelajari versi `BufferedReader`, bedakan nama kelas latihan dari nama pustaka pada salinan kerja dan sesuaikan nama berkasnya.
+Buka [127.0.0.1:4173](http://127.0.0.1:4173). Materi, kode demo, dan kuis berada di [web/lessons.js](web/lessons.js). `npm run build` menghasilkan situs statis di `dist/` yang harus disajikan melalui HTTP. [GitHub Actions](.github/workflows/pages.yml) membangun situs dari `main`, menguji contoh JDK, lalu menerbitkannya ke Pages.

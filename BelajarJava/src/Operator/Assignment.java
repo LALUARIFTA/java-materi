@@ -1,20 +1,20 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Operator;
 
-/**
- *
- * @author gawah
- */
 public class Assignment {
-
     public static void main(String[] args) {
-        //        OperatorAssignment
-        int value = 2;
-        int anotherValue = 19;
-        System.out.println("Data pada value adalah  " + value);
-        System.out.println("Data pada anotherValue adalah  " + anotherValue);
+        int poin = 10;
+        System.out.println("Poin awal: " + poin);
+
+        // Setiap baris memakai hasil dari baris sebelumnya.
+        poin += 5; // Untuk dua int, setara dengan poin = poin + 5.
+        System.out.println("Setelah += 5: " + poin);
+        poin -= 3;
+        System.out.println("Setelah -= 3: " + poin);
+        poin *= 2;
+        System.out.println("Setelah *= 2: " + poin);
+        poin /= 3;
+        System.out.println("Setelah /= 3: " + poin);
+        poin %= 5;
+        System.out.println("Setelah %= 5: " + poin);
     }
 }

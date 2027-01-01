@@ -1,0 +1,8 @@
+*.class
+/BelajarJava/build/
+/BelajarJava/dist/
+/BelajarJava/out/
+/BelajarJava/nbproject/private/
+/graphify-out/
+/node_modules/
+/dist/

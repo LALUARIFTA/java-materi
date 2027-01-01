@@ -1,22 +1,17 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Array;
 
-/**
- *
- * @author gawah
- */
 public class LoopingArray {
-
     public static void main(String[] args) {
-        int[] arrInt = new int[10];
-
-        // Inisiasi dan menampilkan arrInt dari elemen ke 1 sampai 100
-        for (int x = 0; x < arrInt.length; x++) {
-            arrInt[x] = x + 1;
-            System.out.println(arrInt[x]);
+        int[] angka = new int[10];
+        // Indeks 0 sampai 9 menyimpan bilangan 1 sampai 10.
+        for (int i = 0; i < angka.length; i++) {
+            angka[i] = i + 1;
         }
+
+        int total = 0;
+        for (int bilangan : angka) {
+            total += bilangan;
+        }
+        System.out.println("Jumlah 1 sampai " + angka.length + ": " + total);
     }
 }
