@@ -1,14 +1,14 @@
 import './style.css';
 import { createIcons, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown,
-    Clock, Coffee, Copy, FileCode2, Keyboard, Lightbulb, ListChecks, Maximize2, Menu, Moon,
-    Play, RotateCcw, SquareTerminal, Sun, Terminal, Trophy } from 'lucide';
-import { lessons, chapters } from './lessons.js';
+    Clock, Coffee, Copy, Download, Keyboard, Lightbulb, ListChecks, Maximize2, Menu, Moon,
+    Play, RotateCcw, Search, SquareTerminal, Sun, Terminal, Trophy } from 'lucide';
+import { lessons, levels } from './lessons.js';
 import { openLab, stop } from './lab.js';
 
 const $ = selector => document.querySelector(selector);
 const icons = { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, Clock, Coffee,
-    Copy, FileCode2, Keyboard, Lightbulb, ListChecks, Maximize2, Menu, Moon, Play, RotateCcw,
-    SquareTerminal, Sun, Terminal, Trophy };
+    Copy, Download, Keyboard, Lightbulb, ListChecks, Maximize2, Menu, Moon, Play, RotateCcw,
+    Search, SquareTerminal, Sun, Terminal, Trophy };
 const drawIcons = (root = document) => createIcons({ icons, root, attrs: { 'aria-hidden': 'true' } });
 const number = i => String(i + 1).padStart(2, '0');
 const html = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -18,6 +18,10 @@ const quiz = $('#question');
 const pager = $('.pager');
 const article = $('#explanation');
 const syllabus = $('#syllabus');
+const search = $('#search');
+const scope = $('#scope');
+const practice = $('#practice');
+let examLessons = lessons;
 let currentIndex = 0;
 let labIndex = 0;
 let examIndex = 0;
@@ -46,12 +50,67 @@ $('#theme').onclick = () => {
     save('tema', dark ? 'gelap' : 'terang');
 };
 
-syllabus.innerHTML = chapters.map(({ start, title }, group) => {
-    const entries = lessons.slice(start, chapters[group + 1]?.start).map((lesson, local) => `
-        <a href="#${lesson.id}"><span class="step"><span>${start + local + 1}</span><i data-lucide="check"></i></span>${lesson.title}</a>`);
-    return `<details open><summary>${title}<i data-lucide="chevron-down"></i></summary>${entries.join('')}</details>`;
-}).join('');
+const sections = [];
+const tracks = [];
+const keywords = [];
+let section;
+let index = 0;
+scope.add(new Option(`Semua jenjang (${count} soal)`, ''));
+for (const level of levels) {
+    const button = document.createElement('button');
+    button.textContent = level.title;
+    button.onclick = () => {
+        const next = level.lessons.find(item => !done.has(item.id)) ?? level.lessons[0];
+        search.value = '';
+        if (location.hash === `#${next.id}`) {
+            filterLessons();
+            menu(false);
+        } else {
+            location.hash = next.id;
+        }
+    };
+    tracks.push(button);
+    $('#tracks').append(button);
+    scope.add(new Option(`${level.title} (${level.lessons.length} soal)`, level.title));
+    for (const item of level.lessons) {
+        if (section?.title !== item.section) {
+            const group = document.createElement('details');
+            group.innerHTML = `<summary><span></span><i data-lucide="chevron-down"></i></summary>`;
+            section = { group, title: item.section, level: level.title };
+            sections.push(section);
+            syllabus.append(group);
+        }
+        const link = document.createElement('a');
+        link.href = `#${item.id}`;
+        link.innerHTML = `<span class="step"><span>${++index}</span><i data-lucide="check"></i></span>${html(item.title)}`;
+        section.group.append(link);
+        keywords.push([item.title, item.id, item.section, item.level, item.intro, ...item.terms.map(([term]) => term)].join(' ').toLowerCase());
+    }
+}
 const links = [...syllabus.querySelectorAll('a')];
+
+function filterLessons() {
+    const term = search.value.trim().toLowerCase();
+    const active = lessons[currentIndex].level;
+    tracks.forEach(button => button.setAttribute('aria-pressed', String(!term && button.textContent === active)));
+    let matches = 0;
+    links.forEach((link, i) => {
+        link.hidden = term ? !keywords[i].includes(term) : lessons[i].level !== active;
+        if (!link.hidden) matches++;
+    });
+    for (const { group, title, level } of sections) {
+        group.hidden = !group.querySelector('a:not([hidden])');
+        group.open = !group.hidden;
+        group.querySelector('summary span').textContent = term ? `${level}: ${title}` : title;
+    }
+    $('#matches').textContent = term ? (matches ? `${matches} materi ditemukan` : 'Tidak ada hasil. Coba kata lain.') : '';
+    syllabus.scrollTop = 0;
+    const link = links[currentIndex];
+    if (!term && link.offsetTop + link.offsetHeight > syllabus.clientHeight) {
+        syllabus.scrollTop = link.offsetTop - syllabus.clientHeight / 2;
+    }
+}
+search.addEventListener('input', filterLessons);
 function progress() {
     $('#percent').textContent = `${Math.round(done.size * 100 / count)}%`;
     $('progress').max = count;
@@ -64,10 +123,18 @@ function menu(open) {
     menuButton.setAttribute('aria-expanded', String(open));
     $('.shade').hidden = !open;
     $('#utama').inert = open;
+    if (open) filterLessons();
 }
 menuButton.onclick = () => menu(!document.body.classList.contains('menu-open'));
 $('.shade').onclick = () => menu(false);
-syllabus.onclick = event => { if (event.target.closest('a')) menu(false); };
+syllabus.onclick = event => {
+    if (!event.target.closest('a')) return;
+    menu(false);
+    if (search.value) {
+        search.value = '';
+        filterLessons();
+    }
+};
 window.matchMedia('(max-width: 960px)').addEventListener('change', () => menu(false));
 document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && document.body.classList.contains('menu-open')) {
@@ -78,10 +145,10 @@ document.addEventListener('keydown', event => {
 $('.skip').onclick = event => { event.preventDefault(); $('#utama').focus(); };
 
 function showQuestion(index, exam) {
-    const lesson = lessons[index];
+    const lesson = exam ? examLessons[index] : lessons[index];
     quiz.innerHTML = `
-        <h2><i data-lucide="list-checks"></i>${exam ? `Soal ${index + 1} dari ${count}` : 'Cek pemahaman'}</h2>
-        <p class="quiz-intro">${exam ? lesson.title : 'Jawab dengan benar untuk menyelesaikan materi ini.'}</p>
+        <h2><i data-lucide="list-checks"></i>${exam ? `Soal ${index + 1} dari ${examLessons.length}` : 'Cek pemahaman'}</h2>
+        <p class="quiz-intro">${exam ? html(lesson.title) : 'Jawab dengan benar untuk menyelesaikan materi ini.'}</p>
         ${exam ? `<details><summary>Lihat kode soal<i data-lucide="chevron-down"></i></summary><pre>${html(lesson.code)}</pre></details>` : ''}
         <h3>${html(lesson.question)}</h3>
         <div class="choices">${lesson.choices.map((text, n) => `<button><b>${'ABC'[n]}</b>${html(text)}</button>`).join('')}</div>
@@ -110,7 +177,7 @@ function showQuestion(index, exam) {
             if (exam) {
                 const next = document.createElement('button');
                 next.className = 'primary';
-                next.textContent = index + 1 === count ? 'Lihat hasil' : 'Soal berikutnya';
+                next.textContent = index + 1 === examLessons.length ? 'Lihat hasil' : 'Soal berikutnya';
                 next.onclick = () => { examIndex++; showExam(); };
                 quiz.append(next);
             }
@@ -119,12 +186,25 @@ function showQuestion(index, exam) {
     drawIcons(quiz);
 }
 
+function startExam() {
+    examLessons = levels.find(level => level.title === scope.value)?.lessons ?? lessons;
+    examIndex = score = 0;
+    $('#number').textContent = `${examLessons.length} soal`;
+    $('#title').textContent = scope.value ? `Kuis ${scope.value}` : 'Kuis Java';
+    $('#subtitle').textContent = 'Pilih jenjang dan jawab setiap soal. Mengganti jenjang memulai ulang kuis, tanpa menghapus progres materi.';
+    showExam();
+}
+scope.addEventListener('change', () => {
+    startExam();
+    document.title = `${$('#title').textContent} — KelasJava`;
+});
+
 function showExam() {
-    if (examIndex < count) {
+    if (examIndex < examLessons.length) {
         showQuestion(examIndex, true);
     } else {
-        quiz.innerHTML = `<h2><i data-lucide="trophy"></i>Skor akhir: ${score} dari ${count}</h2>
-            <p>${score === count ? 'Semua jawaban benar. Coba buat programmu sendiri di Playground.' : 'Pelajari kembali materi yang belum dikuasai, lalu coba lagi.'}</p>
+        quiz.innerHTML = `<h2><i data-lucide="trophy"></i>Skor akhir: ${score} dari ${examLessons.length}</h2>
+            <p>${score === examLessons.length ? 'Semua jawaban benar. Coba buat programmu sendiri di Playground.' : 'Pelajari kembali materi yang belum dikuasai, lalu coba lagi.'}</p>
             <button class="primary">Ulangi kuis</button>`;
         quiz.querySelector('button').onclick = () => { examIndex = score = 0; showExam(); };
         drawIcons(quiz);
@@ -132,23 +212,34 @@ function showExam() {
     window.scrollTo(0, 0);
 }
 
+function showPractice(jdk) {
+    practice.hidden = !jdk;
+    if (!jdk) return;
+    const path = `https://github.com/LALUARIFTA/java-materi/blob/main/praktik/src/${jdk.test ? 'test' : 'main'}/java/kelas/${jdk.file}.java`;
+    const command = jdk.test ? `mvn "-Dtest=${jdk.file}" test` : `mvn -q compile exec:java "-Dexec.mainClass=kelas.${jdk.file}"`;
+    practice.innerHTML = `<h2>Praktik di JDK 21</h2>
+        <p>${html(jdk.note)}</p>
+        <p>Buka folder <a href="https://github.com/LALUARIFTA/java-materi/tree/main/praktik" target="_blank" rel="noopener">praktik</a>
+        dari salinan repositori. Dengan JDK 21 dan Maven, jalankan di terminal:</p>
+        <pre>${command}</pre><a href="${path}" target="_blank" rel="noopener">Baca ${jdk.file}.java</a>`;
+}
+
 function showLesson() {
     const lesson = lessons[currentIndex];
     $('#study').href = `#${lesson.id}`;
     const link = links[currentIndex];
     link.setAttribute('aria-current', 'step');
-    link.parentElement.open = true;
-    const aside = $('#sidebar');
-    if (link.offsetTop + link.offsetHeight > aside.scrollTop + aside.clientHeight || link.offsetTop < aside.scrollTop) {
-        aside.scrollTop = link.offsetTop - aside.clientHeight / 2;
-    }
-    $('#number').textContent = `Materi ${number(currentIndex)}`;
+    search.value = '';
+    filterLessons();
+    $('#number').textContent = `${lesson.level} · Materi ${number(currentIndex)}`;
     $('#time span').textContent = `${lesson.minutes} menit`;
     $('#title').textContent = lesson.title;
     $('#subtitle').textContent = lesson.intro;
-    article.innerHTML = `<h2>${lesson.heading}</h2><p>${lesson.lead}</p>
-        <dl>${lesson.terms.map(([name, detail]) => `<div><dt><code>${html(name)}</code></dt><dd>${detail}</dd></div>`).join('')}</dl>
-        <div class="challenge"><h3><i data-lucide="lightbulb"></i>Coba sendiri</h3><p>${lesson.challenge}</p></div>`;
+    article.innerHTML = `<h2>${html(lesson.heading)}</h2><p>${html(lesson.lead)}</p>
+        <dl>${lesson.terms.map(([name, detail]) => `<div><dt><code>${html(name)}</code></dt><dd>${html(detail)}</dd></div>`).join('')}</dl>
+        <div class="challenge"><h3><i data-lucide="lightbulb"></i>Coba sendiri</h3><p>${html(lesson.challenge)}</p>
+        <details><summary>Lihat pembahasan<i data-lucide="chevron-down"></i></summary><p>${html(lesson.solution)}</p></details></div>`;
+    showPractice(lesson.jdk);
     openLab(lesson, false);
     showQuestion(currentIndex, false);
     const prev = lessons[currentIndex - 1];
@@ -161,14 +252,14 @@ function showLesson() {
 
 function showPlayground() {
     article.innerHTML = `<h2>Playground</h2><p>Tulis dan jalankan program Java sendiri di browser. Pilih contoh sebagai titik awal.</p>
-        <label for="sample">Contoh program</label><select id="sample">${lessons.map((lesson, i) => `<option value="${i}">${lesson.title}</option>`).join('')}</select>
+        <label for="sample">Contoh program</label><select id="sample">${levels.map(level => `<optgroup label="${level.title}">${level.lessons.map(lesson => `<option value="${lesson.id}">${html(lesson.title)}</option>`).join('')}</optgroup>`).join('')}</select>
         <dl><div><dt>Menjalankan kode</dt><dd>Gunakan kelas Main dengan metode public static void main(String[] args). Isi Masukan sebelum menjalankan jika program membaca System.in.</dd></div>
         <div><dt>Di perangkatmu</dt><dd>Java dikompilasi oleh javac dan TeaVM di browser. Unduhan awal sekitar 8 MB. Pustaka Java di sini lebih terbatas daripada JDK lengkap.</dd></div>
-        <div><dt>Menyimpan percobaan</dt><dd>Salin kode sebelum memuat ulang halaman. Perubahan di editor dan berkas virtual tidak disimpan permanen.</dd></div></dl>`;
+        <div><dt>Menyimpan percobaan</dt><dd>Unduh Main.java sebelum memuat ulang halaman. Perubahan di editor dan berkas virtual tidak disimpan permanen.</dd></div></dl>`;
     const sample = $('#sample');
-    sample.value = labIndex;
+    sample.value = lessons[labIndex].id;
     sample.onchange = () => {
-        labIndex = Number(sample.value);
+        labIndex = sample.selectedIndex;
         openLab(lessons[labIndex], true);
     };
     openLab(lessons[labIndex], true);
@@ -188,13 +279,14 @@ function navigate() {
     $('.workspace').hidden = exam;
     quiz.hidden = playground;
     pager.hidden = !study;
+    $('.exam-filter').hidden = !exam;
+    if (!study) {
+        practice.hidden = true;
+        filterLessons();
+    }
     if (exam) {
         stop();
-        $('#number').textContent = `${count} soal`;
-        $('#title').textContent = 'Kuis Java';
-        $('#subtitle').textContent = 'Uji pemahamanmu dari dasar Java sampai proyek akhir.';
-        examIndex = score = 0;
-        showExam();
+        startExam();
     } else if (playground) {
         showPlayground();
     } else {

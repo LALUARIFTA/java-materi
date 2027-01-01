@@ -134,8 +134,14 @@ export function openLab(lesson, playground) {
     }
     current = lesson;
     draftKey = playground ? `lab-${lesson.id}` : lesson.id;
-    const kind = lesson.source.endsWith('/') ? 'tree' : 'blob';
-    lab.querySelector('#source').href = `https://github.com/LALUARIFTA/java-materi/${kind}/main/BelajarJava/src/${lesson.source}`;
+    const source = lab.querySelector('#source');
+    source.hidden = !lesson.source;
+    if (lesson.source) {
+        const kind = lesson.source.endsWith('/') ? 'tree' : 'blob';
+        source.href = `https://github.com/LALUARIFTA/java-materi/${kind}/main/BelajarJava/src/${lesson.source}`;
+    }
+    lab.querySelector('#expected').textContent = lesson.expected;
+    lab.querySelector('.example-result').open = false;
     load(drafts.get(draftKey) ?? lesson);
 }
 
@@ -159,6 +165,14 @@ lab.querySelector('#reset').addEventListener('click', () => {
     stop();
     load(current);
     notify('Contoh awal dipulihkan');
+});
+lab.querySelector('#download').addEventListener('click', () => {
+    const file = new Blob([editor.state.doc.toString()], { type: 'text/plain;charset=utf-8' });
+    const link = document.createElement('a');
+    link.download = 'Main.java';
+    link.href = URL.createObjectURL(file);
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 });
 lab.querySelector('#copy').addEventListener('click', async () => {
     try {

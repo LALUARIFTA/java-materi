@@ -1,19 +1,15 @@
-// Cuplikan di editor selalu merupakan satu berkas Main.java yang bisa dijalankan.
-function program(body, { imports = '', methods = '', throws = '' } = {}) {
-    const lines = body.split('\n').map(line => line ? `        ${line}` : '').join('\n');
-    return `${imports && imports + '\n\n'}public class Main {\n${methods && methods + '\n\n'}    public static void main(String[] args)${throws} {\n${lines}\n    }\n}`;
-}
+import { program } from './program.js';
+import { dasar } from './materi/dasar.js';
+import { objek } from './materi/objek.js';
+import { data, fungsional } from './materi/data.js';
+import { algoritma } from './materi/algoritma.js';
+import { mahir } from './materi/mahir.js';
 
-export const chapters = [
-    { start: 0, title: 'Dasar Java' },
-    { start: 6, title: 'Logika dan objek' },
-    { start: 11, title: 'Pengolahan data' },
-    { start: 15, title: 'Proyek akhir' }
-];
-
-export const lessons = [
+const awal = [
     {
         id: 'halo-java', title: 'Halo, Java!', minutes: 5, source: 'HaloJava.java',
+        expected: 'Halo, Java!',
+        solution: 'Ubah teks di antara tanda petik, misalnya menjadi \"Halo, Dini!\". Tambahkan System.out.println(\"Saya belajar Java.\"); di bawahnya, masih di dalam main.',
         intro: 'Kenali struktur program Java dan tampilkan pesan pertamamu di layar.',
         heading: 'Struktur program',
         lead: 'Klik Jalankan untuk mencoba kode di editor. Program kecil ini terdiri dari tiga bagian utama.',
@@ -30,6 +26,8 @@ export const lessons = [
     },
     {
         id: 'tipe-data', title: 'Variabel dan tipe data', minutes: 8, source: 'TipeData.java',
+        expected: 'Ada kursi: true\n87',
+        solution: 'Saat peserta sama dengan kapasitas, tersedia bernilai false. Baris kapasitas = 40; setelah deklarasi ditolak karena kapasitas sudah final. Ubah nilai awalnya jika perlu.',
         intro: 'Simpan data peserta kelas dan pilih tipe yang sesuai dengan nilainya.',
         heading: 'Apa isi variabel?',
         lead: 'Pada int peserta = 23, int adalah tipe, peserta adalah nama, dan 23 adalah nilai awal. Java memiliki delapan tipe primitif.',
@@ -50,6 +48,8 @@ System.out.println((int) rataRata);`),
     },
     {
         id: 'string', title: 'String', minutes: 7, source: 'StringJava.java',
+        expected: '4\nJ\ntrue\n  Java  ',
+        solution: 'trim() menyisakan java. equals(\"Java\") bernilai false, sedangkan equalsIgnoreCase(\"Java\") bernilai true. Teks awal tetap menyimpan spasi.',
         intro: 'Potong, bersihkan, dan bandingkan teks tanpa mengubah nilai aslinya.',
         heading: 'Mengolah teks',
         lead: 'String adalah objek yang isinya tidak bisa diubah. Metode seperti trim dan replace memberikan hasil yang perlu disimpan atau langsung dipakai.',
@@ -70,6 +70,8 @@ System.out.println(awal);`),
     },
     {
         id: 'operator', title: 'Operator', minutes: 8, source: 'Operator/',
+        expected: '4\n1\n4.5',
+        solution: 'Untuk 8 dan 2, hasilnya 4, 0, dan 4.0. Pembagi 0 membuat kondisi if salah sehingga operasi pembagian tidak dijalankan.',
         intro: 'Bagikan sembilan benda ke dua kelompok. Apa bedanya hasil bagi dan sisa bagi?',
         heading: 'Menghitung dan membandingkan',
         lead: 'Tipe operand menentukan cara Java menghitung hasil. Pembagian dua int membuang pecahan sebelum hasilnya disimpan.',
@@ -93,6 +95,8 @@ if (pembagi != 0) {
     },
     {
         id: 'scanner', title: 'Input dengan Scanner', minutes: 7, source: 'IOJava/ScannerJava.java',
+        expected: '12',
+        solution: 'Dengan long, jumlahnya 2147483648. Tanpa konversi hasilnya -2147483648 karena melampaui batas int. Pada 7 lima, pemeriksaan kedua menolak token lima.',
         intro: 'Baca dua bilangan dari masukan program, lalu tampilkan jumlahnya.',
         heading: 'Membaca per token',
         lead: 'Isi Masukan (stdin) sebelum menekan Jalankan. Scanner memecah teks menjadi token yang secara bawaan dipisahkan oleh spasi, tab, atau pergantian baris.',
@@ -120,6 +124,8 @@ System.out.println((long) a + b);`, { imports: 'import java.util.Scanner;' }),
     },
     {
         id: 'buffered-reader', title: 'BufferedReader', minutes: 7, source: 'IOJava/BufferedReaderJava.java',
+        expected: 'Halo, Ayu Lestari',
+        solution: 'Sesudah membaca nama pertama, tulis String kedua = input.readLine();. Cetak hanya jika kedua != null agar akhir masukan tidak diperlakukan sebagai nama.',
         intro: 'Baca nama lengkap tanpa memisahkannya pada setiap spasi.',
         heading: 'Membaca per baris',
         lead: 'InputStreamReader mengubah byte menjadi karakter. BufferedReader mengumpulkan karakter dan memudahkan pembacaan satu baris sekaligus.',
@@ -143,6 +149,8 @@ if (nama == null || nama.trim().isEmpty()) {
     },
     {
         id: 'percabangan', title: 'Percabangan', minutes: 8, source: 'Kontrol/Percabangan.java',
+        expected: 'Lulus',
+        solution: 'Sisipkan else if (nilai >= 90) sebelum cabang >= 75. Uji 89, 90, 100, dan 101: hasilnya Lulus, Istimewa, Istimewa, lalu Tidak valid.',
         intro: 'Pilih satu tindakan berdasarkan nilai ujian dan batas kelulusan.',
         heading: 'Memilih cabang',
         lead: 'Java memeriksa kondisi dari atas ke bawah. Begitu syarat terpenuhi, cabang lain dalam rangkaian yang sama dilewati.',
@@ -165,6 +173,8 @@ if (nilai < 0 || nilai > 100) {
     },
     {
         id: 'perulangan', title: 'Perulangan', minutes: 9, source: 'Kontrol/Perulangan.java',
+        expected: '1 -> 1\n3 -> 4\n5 -> 9',
+        solution: 'Saat i bernilai 2, break langsung keluar dari perulangan. Hanya 1 -> 1 yang tercetak. continue pada contoh awal masih memberi kesempatan memproses 3 dan 5.',
         intro: 'Jumlahkan bilangan ganjil dan telusuri perubahan total di setiap putaran.',
         heading: 'Mengulang perintah',
         lead: 'Perulangan memerlukan kondisi berhenti. Cetak penghitung dan total agar kamu bisa mengikuti perubahan keduanya.',
@@ -185,6 +195,8 @@ for (int i = 1; i <= 5; i++) {
     },
     {
         id: 'array', title: 'Array', minutes: 8, source: 'Array/',
+        expected: 'Banyak nilai: 3\nTotal: 250',
+        solution: 'Ubah daftar awal menjadi {70, 85, 90, 100}. Total setelah perbaikan nilai pertama menjadi 350. Elemen terakhir adalah nilai[nilai.length - 1] asalkan array tidak kosong.',
         intro: 'Kelompokkan nilai dalam satu variabel dan akses tiap elemen lewat indeks.',
         heading: 'Satu tipe, banyak nilai',
         lead: 'Array memiliki panjang tetap. Isinya bisa berubah, tetapi kamu tidak bisa menambah slot baru ke array yang sama.',
@@ -207,6 +219,8 @@ System.out.println("Total: " + total);`),
     },
     {
         id: 'metode', title: 'Metode', minutes: 8, source: 'Metode/MetodeJava.java',
+        expected: '16.0\n12.0',
+        solution: 'Di luar main buat static double luasSegitiga(double alas, double tinggi) { return alas * tinggi / 2; }. Panggil dengan luasSegitiga(5, 3) di dalam println untuk memperoleh 7.5.',
         intro: 'Pisahkan rumus luas dari perintah untuk menampilkan hasilnya.',
         heading: 'Memakai ulang rumus',
         lead: 'Metode adalah blok bernama yang bisa dipanggil berkali-kali. Panggilan luas(4, 3) mengirim dua argumen ke parameter panjang dan lebar.',
@@ -229,6 +243,8 @@ System.out.println(luas(4, 3));`, { methods: `    static double luas(double sisi
     },
     {
         id: 'oop', title: 'Kelas dan objek', minutes: 12, source: 'OOP/',
+        expected: 'true\nfalse',
+        solution: 'new Buku().pinjam() bernilai true karena statusnya terpisah. Tambahkan void kembalikan() { dipinjam = false; } pada Buku. Setelah buku.kembalikan(), buku.pinjam() kembali berhasil.',
         intro: 'Modelkan peminjaman buku dan jaga agar satu buku tidak dipinjam dua kali.',
         heading: 'Keadaan milik objek',
         lead: 'Kelas menjelaskan data dan perilaku. Setiap objek Buku memiliki statusnya sendiri meskipun dibuat dari kelas yang sama.',
@@ -256,6 +272,8 @@ class Buku {
     },
     {
         id: 'koleksi', title: 'Koleksi', minutes: 10, source: 'Koleksi/KoleksiJava.java',
+        expected: '[teh, kopi, teh]\n[teh, kopi]',
+        solution: 'Tambahkan pesanan.add(\"kopi\"); dua kali sebelum membuat menu. pesanan.size() menjadi 5 tetapi menu.size() tetap 2. Set ini adalah salinan, bukan tampilan langsung List.',
         intro: 'Catat pesanan minuman dan bedakan daftar pesanan dari daftar menu unik.',
         heading: 'Memilih koleksi',
         lead: 'Berbeda dari array, ArrayList dapat bertambah saat program berjalan. Tipe di dalam tanda sudut membatasi jenis elemen yang diterima.',
@@ -277,6 +295,8 @@ System.out.println(menu);`, { imports: 'import java.util.*;' }),
     },
     {
         id: 'exception', title: 'Penanganan kesalahan', minutes: 9, source: 'Pengecualian/ValidasiNilai.java',
+        expected: '75\nBukan bilangan bulat\nDi luar rentang\n0',
+        solution: 'Untuk -1 muncul Di luar rentang. Nilai 100 diterima. Dengan menempatkan try di dalam perulangan, satu baris yang salah tidak membatalkan baris lain.',
         intro: 'Tangani masukan yang salah tanpa membatalkan semua data berikutnya.',
         heading: 'Ketika konversi gagal',
         lead: 'Teks yang bukan bilangan bulat dan bilangan di luar aturan kelas adalah dua masalah berbeda. Beri pesan yang sesuai untuk masing-masing.',
@@ -305,6 +325,8 @@ for (String teks : data) {
     },
     {
         id: 'berkas', title: 'Baca dan tulis berkas', minutes: 9, source: 'Berkas/CatatanJava.java',
+        expected: 'Java\nArray',
+        solution: 'Tambahkan \"Koleksi\" ke Arrays.asList, lalu ganti perulangan dengan System.out.println(Files.readAllLines(file).get(0));. Hanya Java yang tercetak. Periksa dulu isEmpty jika berkas bisa kosong.',
         intro: 'Simpan catatan ke berkas sementara dan baca kembali isinya di browser.',
         heading: 'Sistem berkas virtual',
         lead: 'Demo memakai ruang berkas di memori yang terpisah dari dokumen di perangkatmu. Setiap eksekusi dimulai dengan ruang kosong.',
@@ -328,6 +350,8 @@ try {
     },
     {
         id: 'stream', title: 'Lambda dan Stream', minutes: 10, source: 'Fungsional/StreamJava.java',
+        expected: '75\n85\n90',
+        solution: 'Setelah map, nilai 74 menjadi 79 sehingga ikut lolos. Hasil terurut: 79, 80, 90, 95. Jika map baru dijalankan setelah filter, nilai 74 sudah dibuang.',
         intro: 'Saring nilai yang lulus, urutkan hasilnya, lalu tampilkan satu per satu.',
         heading: 'Aliran pengolahan data',
         lead: 'Stream menggambarkan urutan operasi pada data. Operasi perantara seperti filter menunggu operasi akhir seperti forEach sebelum memproses elemen.',
@@ -347,6 +371,8 @@ Arrays.stream(nilai)
     },
     {
         id: 'rekap-nilai', title: 'Rekap nilai kelas', minutes: 15, source: 'Proyek/RekapNilai.java',
+        expected: 'Ditolak: salah\nDitolak: 101\nJumlah: 3\nLulus: 2\nRata-rata: 80.0',
+        solution: 'Mulai dengan int min = 100, max = 0;. Setelah validasi jalankan min = Math.min(min, n); dan max = Math.max(max, n);. Cetak keduanya hanya bila jumlah > 0. Pada data latihan, min 0 dan max 100.',
         intro: 'Gabungkan input, validasi, dan perulangan untuk membuat laporan nilai kelas.',
         heading: 'Rancang laporanmu',
         lead: 'Masukkan satu nilai per baris. Nilai valid berada pada rentang 0–100 dan batas kelulusan adalah 75. Baris kosong menandai akhir data.',
@@ -387,3 +413,34 @@ if (jumlah == 0) {
         why: '101 ditolak. Dua data yang tersisa memberi (74 + 75) / 2 = 74.5 dan hanya 75 yang lulus.'
     }
 ];
+
+// ID menjaga tautan dan progres tetap berlaku ketika urutan kurikulum berubah.
+const katalog = new Map([...awal, ...dasar, ...objek, ...data, ...fungsional, ...algoritma, ...mahir]
+    .map(lesson => [lesson.id, lesson]));
+
+function level(title, sections) {
+    const lessons = Object.entries(sections).flatMap(([section, ids]) =>
+        ids.map(id => Object.assign(katalog.get(id), { section, level: title })));
+    return { title, lessons };
+}
+
+export const levels = [
+    level('Dasar', {
+        'Program pertama': ['halo-java', 'jalan-java', 'tipe-data', 'konversi', 'string', 'string-builder'],
+        'Input dan alur program': ['operator', 'logika', 'scanner', 'buffered-reader', 'percabangan', 'switch', 'perulangan'],
+        'Pengolahan nilai': ['array', 'matriks', 'metode', 'referensi', 'exception', 'debug', 'rekap-nilai']
+    }),
+    level('Menengah', {
+        'Pemodelan objek': ['oop', 'konstruktor', 'pewarisan', 'antarmuka', 'enum', 'record'],
+        'Koleksi dan tipe': ['koleksi', 'generics', 'imutabilitas', 'kesetaraan', 'peta-frekuensi', 'comparator'],
+        'Data dan pustaka': ['exception-khusus', 'berkas', 'kelola-resource', 'tanggal', 'desimal'],
+        'Pemrograman fungsional': ['lambda', 'stream', 'optional', 'kolektor', 'kasir']
+    }),
+    level('Mahir', {
+        'Algoritma dan struktur data': algoritma.map(item => item.id),
+        'Desain dan pengujian': ['wildcard', 'sealed', 'strategi', 'pengujian', 'memori'],
+        'Sistem dan layanan': ['sinkronisasi', 'thread-virtual', 'http', 'jdbc', 'transaksi', 'gudang']
+    })
+];
+
+export const lessons = levels.flatMap(level => level.lessons);

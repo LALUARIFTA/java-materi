@@ -32,6 +32,8 @@ jobs:
         run: |
           javac --release 21 -encoding UTF-8 -d out -sourcepath src src/BelajarJava.java test/UjiNilai.java
           java -cp out UjiNilai
+      - name: Uji praktik JDK, transaksi, dan HTTP lokal
+        run: mvn -B -ntp -f praktik/pom.xml test
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

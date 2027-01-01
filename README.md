@@ -1,53 +1,66 @@
 # KelasJava
 
-**[Buka website belajar Java](https://laluarifta.github.io/java-materi/)** · [Playground](https://laluarifta.github.io/java-materi/#playground) · [Kuis](https://laluarifta.github.io/java-materi/#kuis)
+**[Mulai belajar](https://laluarifta.github.io/java-materi/)** · [Playground](https://laluarifta.github.io/java-materi/#playground) · [Kuis](https://laluarifta.github.io/java-materi/#kuis)
 
-Belajar Java dalam bahasa Indonesia lewat 16 materi dengan contoh yang bisa diubah dan dijalankan langsung di browser. Tidak perlu memasang JDK untuk mencoba demo.
+60 materi Java berbahasa Indonesia. Setiap materi menyertakan program yang bisa disunting, hasil pembanding, tantangan, pembahasan, dan soal dengan umpan balik.
 
-## Mulai dalam satu menit
+## Pilih jalurmu
 
-1. Buka [Halo, Java!](https://laluarifta.github.io/java-materi/#halo-java) dan tekan **Jalankan**. Hasilnya `Halo, Java!`.
-2. Ganti `Java` dengan namamu di editor, lalu tekan **Ctrl+Enter** atau **⌘+Enter**. Bandingkan hasilnya.
-3. Jawab **Cek pemahaman** dengan benar untuk menandai materi selesai. Progres tersimpan di browser yang sama jika penyimpanan lokal diizinkan.
-4. Pada [contoh Scanner](https://laluarifta.github.io/java-materi/#scanner), isi **Masukan (stdin)** dengan `7 5` sebelum menjalankan. Hasilnya `12`.
-
-| Urutan | Materi | Contoh yang bisa dicoba |
+| Jenjang | Yang dipelajari | Proyek penutup |
 | --- | --- | --- |
-| 1–6 | Program pertama, tipe data, String, operator, Scanner, BufferedReader | [Pembagian bulat dan desimal](https://laluarifta.github.io/java-materi/#operator) |
-| 7–11 | Percabangan, perulangan, array, metode, kelas dan objek | [Peminjaman buku](https://laluarifta.github.io/java-materi/#oop) |
-| 12–15 | Koleksi, penanganan kesalahan, berkas, lambda dan Stream | [Saring nilai yang lulus](https://laluarifta.github.io/java-materi/#stream) |
-| 16 | Proyek rekap nilai kelas | [Uji nilai 0, 74, 75, 100 dan 101](https://laluarifta.github.io/java-materi/#rekap-nilai), satu per baris |
+| [Dasar](https://laluarifta.github.io/java-materi/#halo-java) · 20 materi | JDK dan JVM, variabel, konversi, teks, operator, input, percabangan, perulangan, array, metode, pengecualian, dan penelusuran bug | [Rekap nilai kelas](https://laluarifta.github.io/java-materi/#rekap-nilai) |
+| [Menengah](https://laluarifta.github.io/java-materi/#oop) · 22 materi | OOP, pewarisan, interface, record, generics, koleksi, pembanding, berkas, tanggal, BigDecimal, lambda, Stream, dan Optional | [Kasir mini](https://laluarifta.github.io/java-materi/#kasir) |
+| [Mahir](https://laluarifta.github.io/java-materi/#kompleksitas) · 18 materi | Efisiensi algoritma, rekursi, graf, pemrograman dinamis, pola desain, pengujian, memori JVM, konkurensi, HTTP, JDBC, dan transaksi | [API gudang](https://laluarifta.github.io/java-materi/#gudang) |
 
-Editor memakai [CodeMirror](https://codemirror.net/) dan [Java WASM](https://github.com/live-codes/java) untuk mengompilasi `Main.java` dengan `javac` dan TeaVM di perangkatmu. Gunakan browser terbaru dengan dukungan WebAssembly GC. Eksekusi pertama mengunduh alat kompilasi sekitar 8 MB. Pustaka Java di browser tidak selengkap JDK; berkas virtual hanya berlaku selama satu eksekusi. Salin kode yang ingin disimpan sebelum memuat ulang halaman.
+1. Pilih jenjang melalui panel materi. Di ponsel, buka menu kiri atas. Pencarian mencakup semua jenjang.
+2. Prediksi keluaran sebelum menekan **Jalankan** atau **Ctrl+Enter** / **⌘+Enter**. Isi **Masukan (stdin)** sebelum menjalankan program yang membaca input.
+3. Bandingkan keluaran dengan **Hasil kode awal**, kerjakan **Coba sendiri**, lalu buka pembahasan. **Unduh Main.java** menyimpan kode yang sedang disunting.
+4. Jawab **Cek pemahaman** dengan benar untuk menandai materi selesai. Progres tersimpan di browser yang sama jika penyimpanan lokal diizinkan. Di tab **Kuis**, pilih satu jenjang atau seluruh materi.
 
-## Contoh lengkap dengan JDK 21
+[CodeMirror](https://codemirror.net/) dan [Java WASM](https://github.com/live-codes/java) memungkinkan penyuntingan serta kompilasi dengan `javac` dan TeaVM di perangkatmu. Gunakan browser terbaru dengan dukungan WebAssembly GC. Saat pertama dijalankan, alat kompilasi diunduh sekitar 8 MB. Perubahan di editor hilang saat halaman dimuat ulang; berkas virtual hanya berlaku selama satu eksekusi.
 
-Program di [BelajarJava/src](BelajarJava/src/) dapat dijalankan secara terpisah. Dari direktori utama repositori:
+## Praktik tingkat mahir dengan JDK 21
+
+Demo browser menjelaskan logika. Untuk mencoba thread, server HTTP, dan transaksi sungguhan, gunakan [proyek Maven](praktik/pom.xml) dengan JDK 21 dan Maven 3.9. Dari folder utama repositori:
+
+```sh
+cd praktik
+mvn test
+mvn -q compile exec:java "-Dexec.mainClass=kelas.ApiGudang"
+```
+
+`mvn test` menjalankan [uji tarif](praktik/src/test/java/kelas/TarifTest.java) serta [uji transaksi dan HTTP](praktik/src/test/java/kelas/GudangTest.java). Ganti nama kelas untuk mencoba praktik lain:
+
+| Kelas | Perilaku yang diamati |
+| --- | --- |
+| [kelas.Loket](praktik/src/main/java/kelas/Loket.java) | Dua pembeli berebut satu tiket; hanya satu yang berhasil. |
+| [kelas.TugasVirtual](praktik/src/main/java/kelas/TugasVirtual.java) | Dua thread virtual membaca berkas sementara dan menggabungkan hasil. |
+| [kelas.Kabar](praktik/src/main/java/kelas/Kabar.java) | Klien mengirim dua permintaan GET dan menerima 200 serta 404. |
+| [kelas.Gudang](praktik/src/main/java/kelas/Gudang.java) | Dua UPDATE dijalankan dalam satu transaksi. Tujuan yang hilang memicu rollback. |
+| [kelas.ApiGudang](praktik/src/main/java/kelas/ApiGudang.java) | Tiga POST menghasilkan 200, 409, dan 404. Stok akhir A dan B masing-masing 6. |
+
+Maven mengunduh dependensi pada penggunaan awal. H2 berjalan di memori tanpa instalasi server basis data. Server HTTP latihan hanya mendengarkan di `127.0.0.1`, memilih port kosong, dan berhenti otomatis.
+
+## Latihan terminal tanpa Maven
+
+Kumpulan [contoh NetBeans](BelajarJava/src/) memiliki menu mandiri berisi 16 contoh. Nomor menu terminal berbeda dari urutan website. Dengan JDK 21, dari folder utama repositori:
 
 ```sh
 cd BelajarJava
-javac --release 21 -encoding UTF-8 -d out -sourcepath src src/BelajarJava.java
+javac --release 21 -encoding UTF-8 -d out -sourcepath src src/BelajarJava.java test/UjiNilai.java
 java -cp out BelajarJava
-```
-
-Pilih satu nomor sesuai urutan di website. Untuk menjalankan kelas tertentu atau menguji batas kelulusan, tetap di direktori `BelajarJava`:
-
-```sh
-java -cp out IOJava.ScannerJava
-java -cp out Proyek.RekapNilai
-javac --release 21 -encoding UTF-8 -cp out -d out test/UjiNilai.java
 java -cp out UjiNilai
 ```
 
-Di NetBeans buka folder `BelajarJava` melalui **File → Open Project**. Gunakan **Run Project** untuk menu atau **Run File** untuk satu contoh.
+Di NetBeans, buka `BelajarJava` melalui **File → Open Project**. Gunakan **Run Project** untuk menu atau **Run File** untuk satu contoh. Untuk menjalankan hasil unduhan dari situs, buka folder unduhan dan ketik `java Main.java`.
 
 ## Menjalankan website secara lokal
 
-Dengan Node.js 24, dari direktori utama repositori:
+Dari folder utama repositori, gunakan Node.js 24:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Buka [127.0.0.1:4173](http://127.0.0.1:4173). Materi, kode demo, dan kuis berada di [web/lessons.js](web/lessons.js). `npm run build` menghasilkan situs statis di `dist/` yang harus disajikan melalui HTTP. [GitHub Actions](.github/workflows/pages.yml) membangun situs dari `main`, menguji contoh JDK, lalu menerbitkannya ke Pages.
+Buka [127.0.0.1:4173](http://127.0.0.1:4173). [Urutan belajar](web/lessons.js) menghubungkan [modul](web/materi/) berdasarkan ID, sehingga tautan dan progres lama tetap berlaku. `npm run build` menghasilkan `dist/` untuk disajikan melalui HTTP. [GitHub Actions](.github/workflows/pages.yml) menguji contoh JDK dan praktik Maven sebelum menerbitkan situs dari `main`.

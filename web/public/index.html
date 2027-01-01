@@ -36,6 +36,11 @@
                 <progress aria-label="Materi selesai" value="0"></progress>
                 <p id="completed"></p>
             </div>
+            <div class="finder">
+                <div id="tracks" role="group" aria-label="Jenjang belajar"></div>
+                <label><i data-lucide="search"></i><input id="search" type="search" placeholder="Cari semua materi" aria-label="Cari semua materi"></label>
+                <p id="matches" role="status"></p>
+            </div>
             <nav id="syllabus" aria-label="Pilih materi"></nav>
         </aside>
         <main id="utama" tabindex="-1">
@@ -69,9 +74,19 @@
                             <pre id="output" role="status" aria-live="polite"></pre>
                         </div>
                     </div>
-                    <div class="lab-footer"><a id="source" target="_blank" rel="noopener"><i data-lucide="file-code-2"></i>Contoh lengkap<i data-lucide="arrow-up-right"></i></a><span class="shortcut"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> untuk menjalankan</span></div>
+                    <div class="lab-footer">
+                        <button id="download"><i data-lucide="download"></i>Unduh Main.java</button>
+                        <a id="source" target="_blank" rel="noopener">Contoh lengkap<i data-lucide="arrow-up-right"></i></a>
+                        <span class="shortcut"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+                    </div>
+                    <details class="example-result"><summary>Hasil kode awal<i data-lucide="chevron-down"></i></summary><pre id="expected"></pre></details>
                     <div id="notice" role="status" hidden></div>
                 </section>
+            </div>
+            <section id="practice" hidden></section>
+            <div class="exam-filter" hidden>
+                <label for="scope">Pilih kuis</label>
+                <select id="scope"></select>
             </div>
             <section class="question" id="question" aria-label="Kuis"></section>
             <nav class="pager" aria-label="Urutan belajar"></nav>
